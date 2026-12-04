@@ -188,12 +188,17 @@ jobs:
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # This job does not check out the repository, so gh has no git remote
+          # to take the repository from: without this it stops with "no git
+          # remotes found".
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.release || github.ref_name }}
         run: |
           shopt -s nullglob
           files=(installers/*.exe installers/*.dmg installers/*.AppImage installers/*.deb)
           if [ ${#files[@]} -eq 0 ]; then
-            echo "No installers were built" >&2
+            echo "::error title=release::No installers were found in the downloaded artifacts"
+            ls -la installers
             exit 1
           fi
           ( cd installers && sha256sum "${files[@]#installers/}" ) > installers/SHA256SUMS.txt
@@ -218,9 +223,25 @@ jobs:
             echo
             echo "Checksums are in \`SHA256SUMS.txt\`."
           } > notes.md
+          status=0
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "${files[@]}" installers/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" "${files[@]}" installers/SHA256SUMS.txt --clobber \
+              > "$RUNNER_TEMP/gh-release.log" 2>&1 || status=$?
           else
             gh release create "$TAG" "${files[@]}" installers/SHA256SUMS.txt \
-              --target "$GITHUB_SHA" --title "AI Caption Pro $TAG" --notes-file notes.md
+              --target "$GITHUB_SHA" --title "AI Caption Pro $TAG" --notes-file notes.md \
+              > "$RUNNER_TEMP/gh-release.log" 2>&1 || status=$?
+          fi
+          if [ "$status" -ne 0 ]; then
+            # The reason is repeated as an annotation: the run's log cannot be
+            # downloaded through the API.
+            {
+              echo "gh exited with $status for $TAG (GH_REPO=$GH_REPO, target=$GITHUB_SHA)"
+              gh --version | head -1
+              cat "$RUNNER_TEMP/gh-release.log"
+            } | LC_ALL=C sed -e 's/[^[:print:]]/?/g' -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' | fold -w 3000 | head -5 \
+              | while IFS= read -r line; do
+                  printf '::error title=release::%s\n' "$line"
+                done
+            exit 1
           fi
