@@ -101,12 +101,53 @@ jobs:
             free -m | head -2
             df -h / | tail -1
             echo
-            tail -c 3500 "$RUNNER_TEMP/dist.log"
-          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 480 | head -12 \
+            tail -c 8000 "$RUNNER_TEMP/dist.log"
+          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 480 | head -16 \
             | while IFS= read -r line; do
                 printf '::error title=electron-builder::%s\n' "$line"
               done
           exit 1
+
+      # The log above is only a tail: when it is not enough, the whole file
+      # and a second look at the tools that were being unpacked are kept.
+      - name: Diagnose a failed package build
+        if: failure()
+        working-directory: desktop
+        shell: bash
+        run: |
+          set +e
+          cache="$HOME/.cache/electron-builder"
+          echo "::group::cache"
+          find "$cache" -maxdepth 4 -printf '%y %10s %p\n' 2>/dev/null | head -80
+          echo "::endgroup::"
+          archive=$(find "$cache/downloads" -name '*.7z' 2>/dev/null | head -1)
+          seven=$(find "$cache" -type f -name 7za 2>/dev/null | head -1)
+          echo "archive=$archive"
+          echo "seven=$seven"
+          if [ -n "$archive" ] && [ -n "$seven" ]; then
+            file "$archive" "$seven"
+            sha512sum "$archive"
+            "$seven" l "$archive" | tail -25
+            echo "list exit: $?"
+            rm -rf /tmp/diag-extract
+            "$seven" x -bd "$archive" -o/tmp/diag-extract -y
+            echo "extract exit: $?"
+            find /tmp/diag-extract -maxdepth 3 -printf '%y %10s %p\n' | head -40
+          fi
+          echo "::group::kernel"
+          sudo dmesg | tail -20
+          echo "::endgroup::"
+          echo "::group::limits"
+          ulimit -a
+          echo "::endgroup::"
+
+      - name: Upload the packaging log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-log-${{ matrix.name }}
+          path: ${{ runner.temp }}/dist.log
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v7
         with:
