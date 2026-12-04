@@ -28,6 +28,7 @@ cannot start; file dialogs become a path prompt there.
 ```bash
 npm run typecheck      # renderer and main process
 npm run build          # dist/main (tsc) and dist/renderer (Vite)
+npm run smoke:bridge   # how the packaged app finds and starts its engine
 npm run smoke:ui       # with `npm run dev:browser` running in another terminal
 ```
 
@@ -49,9 +50,14 @@ builds the app and writes the installers to `release/`:
 
 | Platform | Output |
 | --- | --- |
-| Windows | `AI-Caption-Pro-1.0.0-x64.exe` (NSIS) |
-| macOS | `AI-Caption-Pro-1.0.0-arm64.dmg` |
-| Linux | `AI-Caption-Pro-1.0.0-x86_64.AppImage`, `AI-Caption-Pro-1.0.0-amd64.deb` |
+| Windows | `AI-Caption-Pro-1.1.0-x64.exe` (NSIS) |
+| macOS | `AI-Caption-Pro-1.1.0-arm64.dmg` (Apple Silicon), `AI-Caption-Pro-1.1.0-x64.dmg` (Intel) |
+| Linux | `AI-Caption-Pro-1.1.0-x86_64.AppImage`, `AI-Caption-Pro-1.1.0-amd64.deb` |
+
+The app starts the engine from its own resources folder
+(`engine/aicaption-engine/aicaption-engine`); the workflow starts that
+packaged engine too, so a release cannot ship with a path the app cannot
+start.
 
 `../shared` (fonts, presets, emoji data) and the demo clip are copied into the
 app's resources automatically. The icon is `build/icon.png`
@@ -73,7 +79,7 @@ release.
 | `src/preload/`       | `window.aicaption`: the only code the renderer can reach             |
 | `src/renderer/`      | React UI (Vite, Tailwind); state in `store.ts`                       |
 | `src/shared/`        | Types of the engine protocol and of the bridge API                   |
-| `scripts/`           | Dev launcher, dev-server bridge, UI smoke test                       |
+| `scripts/`           | Dev launcher, dev-server bridge, smoke tests                         |
 
 The renderer runs with `contextIsolation`, `sandbox` and no Node integration.
 It cannot touch the file system: every engine run, dialog and file goes

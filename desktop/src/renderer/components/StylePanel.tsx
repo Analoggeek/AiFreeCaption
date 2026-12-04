@@ -23,41 +23,54 @@ export function StylePanel() {
   const maxWidth = Number(style.maxWidth ?? 86)
 
   return (
-    <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-2">
-        <span className="panel-title">Presets</span>
-        <div className="grid grid-cols-2 gap-2">
-          {library?.styles.map((preset) => {
-            const selected = preset.id === settings.styleId
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                className={`flex flex-col gap-1 rounded-xl border p-2.5 text-left transition ${
-                  selected
-                    ? 'border-cyan-400/60 bg-cyan-400/10'
-                    : 'border-white/5 bg-white/[0.03] hover:border-white/15 hover:bg-white/5'
-                }`}
-                onClick={() => void setStyle(preset.id)}
-                title={preset.bestFor}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-xs font-semibold">{preset.name}</span>
-                  <span className="flex shrink-0 gap-0.5">
-                    {(['textColor', 'activeColor', 'emphasisColor'] as const).map((key) => (
-                      <span
-                        key={key}
-                        className="h-2 w-2 rounded-full ring-1 ring-white/20"
-                        style={{ backgroundColor: hex(preset.style[key], '#ffffff') }}
-                      />
-                    ))}
-                  </span>
-                </div>
-                <span className="line-clamp-2 text-[11px] leading-snug text-slate-500">{preset.tagline}</span>
-              </button>
-            )
-          })}
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between">
+          <span className="panel-title">Presets</span>
+          {library ? <span className="chip">{library.styles.length} styles</span> : null}
         </div>
+        {library ? (
+          <div className="grid grid-cols-2 gap-2">
+            {library.styles.map((preset) => {
+              const selected = preset.id === settings.styleId
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`flex flex-col gap-1.5 rounded-[3px] border-2 p-2.5 text-left transition ${
+                    selected
+                      ? 'border-ink bg-marker shadow-[3px_3px_0_#131312]'
+                      : 'border-line bg-paper-3 hover:border-ink'
+                  }`}
+                  onClick={() => void setStyle(preset.id)}
+                  title={preset.bestFor}
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="line-clamp-2 min-h-[2.5em] font-display text-[15px] leading-tight tracking-[0.03em] uppercase">
+                      {preset.name}
+                    </span>
+                    <span className="flex shrink-0 gap-0.5 pt-0.5">
+                      {(['textColor', 'activeColor', 'emphasisColor'] as const).map((key) => (
+                        <span
+                          key={key}
+                          className="h-2.5 w-2.5 border border-ink"
+                          style={{ backgroundColor: hex(preset.style[key], '#ffffff') }}
+                        />
+                      ))}
+                    </span>
+                  </div>
+                  <span className={`line-clamp-2 text-[11px] leading-snug ${selected ? 'text-ink-2' : 'text-ink-3'}`}>
+                    {preset.tagline}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="border-2 border-line bg-paper-3 px-3 py-2.5 text-[11px] leading-relaxed text-ink-3">
+            The presets load from the caption engine, which is not available right now.
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
@@ -81,7 +94,6 @@ export function StylePanel() {
           Hide filler words
           <input
             type="checkbox"
-            className="h-4 w-4 accent-cyan-400"
             checked={settings.hideFillers}
             onChange={(event) => void updateSettings({ hideFillers: event.target.checked })}
           />
@@ -132,7 +144,6 @@ export function StylePanel() {
           Uppercase
           <input
             type="checkbox"
-            className="h-4 w-4 accent-cyan-400"
             checked={Boolean(style.uppercase)}
             onChange={(event) => setStyleOverride({ uppercase: event.target.checked })}
           />

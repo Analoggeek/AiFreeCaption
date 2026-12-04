@@ -16,13 +16,16 @@ export function SidePanel() {
   const [tab, setTab] = useState<Tab>('style')
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex gap-1 border-b border-white/5 px-3 py-2">
+      {/* Folder-style tabs that sit on the panel's top rule. */}
+      <div className="flex h-12 shrink-0 items-end gap-1 border-b-2 border-ink px-3">
         {TABS.map((item) => (
           <button
             key={item.id}
             type="button"
-            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
-              tab === item.id ? 'bg-white/10 text-slate-100' : 'text-slate-500 hover:text-slate-300'
+            className={`flex-1 rounded-t-[3px] border-2 border-b-0 px-2 pt-2 pb-1.5 font-display text-[15px] leading-none tracking-[0.045em] uppercase transition ${
+              tab === item.id
+                ? 'border-ink bg-ink text-paper'
+                : 'border-transparent text-ink-3 hover:bg-marker hover:text-ink'
             }`}
             onClick={() => setTab(item.id)}
           >

@@ -34,7 +34,7 @@ export function ModelPanel() {
   const selected = models.find((model) => model.id === settings.model)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
         <span className="panel-title">Speech to text</span>
         <label className="label">
@@ -75,7 +75,7 @@ export function ModelPanel() {
           <Sparkles className="h-3.5 w-3.5" />
           Transcribe
         </button>
-        <p className="text-[11px] leading-relaxed text-slate-500">
+        <p className="text-[11px] leading-relaxed text-ink-3">
           {selected && !selected.installed
             ? `The ${selected.id} model (${selected.downloadMb} MB) is downloaded on first use and then stays on this computer.`
             : 'The model runs locally; the audio never leaves this computer.'}
@@ -84,26 +84,31 @@ export function ModelPanel() {
 
       <section className="flex flex-col gap-2">
         <span className="panel-title">Installed models</span>
-        <ul className="flex flex-col gap-1">
+        {models.length === 0 ? (
+          <p className="border-2 border-line bg-paper-3 px-3 py-2.5 text-[11px] leading-relaxed text-ink-3">
+            The model list comes from the caption engine, which is not available right now.
+          </p>
+        ) : null}
+        <ul className="flex flex-col gap-1.5">
           {models.map((model) => (
             <li
               key={model.id}
-              className="flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.03] px-2.5 py-2"
+              className="flex items-center gap-2 rounded-[3px] border-2 border-line bg-paper-3 px-2.5 py-2 transition hover:border-ink"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-xs font-medium">{model.id}</span>
-                  {model.recommended ? <span className="chip text-cyan-300">recommended</span> : null}
+                  <span className="truncate font-mono text-[11px] font-bold">{model.id}</span>
+                  {model.recommended ? <span className="chip chip-ink">recommended</span> : null}
                   {model.englishOnly ? <span className="chip">English</span> : null}
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-ink-3">
                   {model.installed ? `${formatBytes(model.sizeBytes)} installed` : `${model.downloadMb} MB download`}
                 </div>
               </div>
               {model.installed ? (
                 <button
                   type="button"
-                  className="btn-ghost text-slate-500"
+                  className="btn-ghost"
                   disabled={Boolean(job)}
                   onClick={() => void deleteModel(model.id)}
                   title="Delete"
@@ -113,7 +118,7 @@ export function ModelPanel() {
               ) : (
                 <button
                   type="button"
-                  className="btn-ghost text-cyan-300"
+                  className="btn-ghost"
                   disabled={Boolean(job)}
                   onClick={() => void installModel(model.id)}
                   title="Download"

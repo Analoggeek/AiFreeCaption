@@ -1,7 +1,7 @@
 import './styles.css'
 import { largestModelMb, speechModels, unlistedModelCount } from './data'
 import { mountGallery } from './gallery'
-import { downloadFor } from './release'
+import { downloadFor, trackLatestRelease } from './release'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -316,6 +316,9 @@ if (osButton) {
     osButton.textContent = `Download for ${download.label}`
   }
 }
+
+// A new release is picked up without rebuilding the site.
+void trackLatestRelease()
 
 /* "Copy" for the run-from-source commands */
 const copy = document.querySelector<HTMLButtonElement>('[data-copy]')

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
 import { CaptionList } from './components/CaptionList'
+import { EngineBanner } from './components/EngineBanner'
 import { Header } from './components/Header'
 import { NoticeBar } from './components/NoticeBar'
 import { SidePanel } from './components/SidePanel'
@@ -39,23 +40,24 @@ export function App() {
 
   if (!ready) {
     return (
-      <div className="grid h-full place-items-center bg-[#0b0d12] text-sm text-slate-400">
+      <div className="grid h-full place-items-center bg-paper font-mono text-xs font-bold tracking-[0.08em] uppercase text-ink-3">
         Starting the caption engine…
       </div>
     )
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#0b0d12] text-slate-100">
+    <div className="flex h-full flex-col overflow-hidden bg-paper text-ink">
       <Header />
+      <EngineBanner />
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-80 shrink-0 flex-col border-r border-white/5">
+        <aside className="flex w-80 shrink-0 flex-col border-r-2 border-ink">
           <CaptionList />
         </aside>
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className="flex min-w-0 flex-1 flex-col bg-paper-2">
           <VideoStage />
         </main>
-        <aside className="flex w-[22rem] shrink-0 flex-col border-l border-white/5">
+        <aside className="flex w-[22rem] shrink-0 flex-col border-l-2 border-ink">
           <SidePanel />
         </aside>
       </div>

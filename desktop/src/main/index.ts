@@ -36,7 +36,7 @@ function createWindow(): void {
     minWidth: 1080,
     minHeight: 680,
     title: 'AI Caption Pro',
-    backgroundColor: '#0b0d12',
+    backgroundColor: '#f1ede4',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'index.js'),

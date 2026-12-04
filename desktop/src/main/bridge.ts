@@ -62,6 +62,15 @@ export interface Bridge {
 
 const PYTHON_MODULE = 'aicaption_engine.cli'
 
+/** True for a regular file; a folder of the same name does not count. */
+function isFile(candidate: string): boolean {
+  try {
+    return fs.statSync(candidate).isFile()
+  } catch {
+    return false
+  }
+}
+
 export function resolveEngine(options: BridgeOptions): EngineCommand {
   const env = { ...process.env }
   const bundled = process.env.AICAPTION_ENGINE_BIN?.trim()
@@ -71,8 +80,11 @@ export function resolveEngine(options: BridgeOptions): EngineCommand {
     const name = process.platform === 'win32' ? 'aicaption-engine.exe' : 'aicaption-engine'
     const engineDir = path.join(options.resourcesPath, 'engine')
     // A frozen engine is a folder (PyInstaller --onedir) or a single file.
+    // Only a file is a candidate: the folder layout has a directory called
+    // `aicaption-engine` next to the executable, and starting a directory
+    // fails with EACCES.
     const candidates = [path.join(engineDir, name), path.join(engineDir, 'aicaption-engine', name)]
-    const binary = candidates.find((candidate) => fs.existsSync(candidate))
+    const binary = candidates.find(isFile)
     if (!binary) {
       throw new Error(`The bundled engine is missing: ${candidates[0]}`)
     }
@@ -94,6 +106,22 @@ export function resolveEngine(options: BridgeOptions): EngineCommand {
     args: ['-m', PYTHON_MODULE],
     env: { ...env, PYTHONPATH: engineDir },
     label: `${path.basename(command)} -m ${PYTHON_MODULE}`,
+  }
+}
+
+/**
+ * Give the engine its execute bit back. A packaged engine can lose it when
+ * the app is copied or unpacked by a tool that does not keep permissions.
+ * Returns false when that cannot be done, so the caller reports the original
+ * error instead.
+ */
+function makeExecutable(command: string): boolean {
+  if (process.platform === 'win32' || !isFile(command)) return false
+  try {
+    fs.chmodSync(command, fs.statSync(command).mode | 0o111)
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -159,8 +187,16 @@ export function createBridge(options: BridgeOptions): Bridge {
   const run = (
     id: string,
     command: string,
-    args: string[],
+    args: string[] = [],
     onEvent?: (event: EngineEvent) => void,
+  ): Promise<unknown> => start(id, command, args, onEvent, 0)
+
+  const start = (
+    id: string,
+    command: string,
+    args: string[],
+    onEvent: ((event: EngineEvent) => void) | undefined,
+    attempt: number,
   ): Promise<unknown> => {
     if (runs.has(id)) {
       return Promise.reject(new EngineError({ code: 'BUSY', message: `Run "${id}" is already active.` }))
@@ -187,6 +223,8 @@ export function createBridge(options: BridgeOptions): Bridge {
       let hasResult = false
       let failure: EngineFailure | null = null
       let stderr = ''
+      // A child that could not be started still emits 'close' afterwards.
+      let failed = false
 
       const handle = (line: string): void => {
         let event: Record<string, unknown>
@@ -227,19 +265,29 @@ export function createBridge(options: BridgeOptions): Bridge {
       child.stderr?.on('data', (chunk: string) => {
         stderr = (stderr + chunk).slice(-6000)
       })
-      child.on('error', (error: Error) => {
+      child.on('error', (error: NodeJS.ErrnoException) => {
+        failed = true
         runs.delete(id)
+        // EACCES: the engine is there but not executable. Repair it once and
+        // start again; a second failure is reported as it is.
+        if (error.code === 'EACCES' && attempt === 0 && makeExecutable(engine.command)) {
+          start(id, command, args, onEvent, 1).then(resolve, reject)
+          return
+        }
         reject(
           new EngineError(
             {
               code: 'ENGINE_NOT_STARTED',
-              message: `Could not start the engine (${engine.command}): ${error.message}`,
+              // The spawn error already names the command.
+              message: `Could not start the engine: ${error.message}`,
             },
             stderr,
           ),
         )
       })
       child.on('close', (code: number | null) => {
+        // The error handler has already retried or reported this attempt.
+        if (failed) return
         runs.delete(id)
         if (buffer.trim()) handle(buffer.trim())
         if (failure) {

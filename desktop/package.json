@@ -1,7 +1,7 @@
 {
   "name": "aicaption-desktop",
   "productName": "AI Caption Pro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Free, offline AI captions for video",
   "homepage": "https://github.com/Analoggeek/AiFreeCaption",
@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.renderer.json && tsc --noEmit -p tsconfig.main.json",
     "start": "electron .",
     "dist": "npm run build && electron-builder",
-    "smoke:ui": "vite build --ssr src/renderer/main.tsx --outDir .smoke --emptyOutDir --logLevel warn && node scripts/ui-smoke.mjs"
+    "smoke:ui": "vite build --ssr src/renderer/main.tsx --outDir .smoke --emptyOutDir --logLevel warn && node scripts/ui-smoke.mjs",
+    "smoke:bridge": "node scripts/bridge-smoke.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
