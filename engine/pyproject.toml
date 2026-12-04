@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aicaption-engine"
+version = "1.0.0"
+description = "Offline transcription and caption rendering engine for AI Caption Pro by Analoggeek"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "LicenseRef-Proprietary"
+authors = [{ name = "Analoggeek" }]
+keywords = ["captions", "subtitles", "whisper", "ffmpeg", "offline", "video"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "faster-whisper>=1.1.0,<2.0.0",
+  "uharfbuzz>=0.39.0",
+  "requests>=2.31.0",
+  "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pillow>=10.0"]
+
+[project.scripts]
+aicaption-engine = "aicaption_engine.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aicaption_engine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

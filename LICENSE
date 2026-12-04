@@ -1,0 +1,22 @@
+Copyright (c) 2026 Analoggeek
+
+All rights reserved.
+
+AiFreeCaption (AI Caption Pro) - including the engine, the desktop
+application, the website, the caption presets and the other resources in this
+repository - is the proprietary property of Analoggeek.
+
+Permission is granted to view the source in this repository for evaluation
+purposes. No part of this repository may be copied, modified, redistributed,
+sublicensed, published or used to create derivative works, in source or
+binary form, without the prior written permission of Analoggeek.
+
+The font files under shared/fonts/ are third-party works; each one is governed
+by the license text shipped next to it in shared/fonts/licenses/.
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

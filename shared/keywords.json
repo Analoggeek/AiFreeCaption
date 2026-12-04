@@ -1,0 +1,29 @@
+{
+  "$comment": "Offline word lists used by AI Caption Pro. 'power' words are auto-highlighted with the style's emphasis colour; 'fillers' can be hidden from captions. Matching is case-insensitive.",
+  "version": 1,
+  "en": {
+    "power": [
+      "actually", "always", "amazing", "awesome", "best", "biggest", "bonus", "boost", "breakthrough", "brutal",
+      "cheapest", "crazy", "critical", "dangerous", "dead", "discover", "double", "easy", "essential", "exactly",
+      "exclusive", "fast", "fastest", "favorite", "first", "fix", "forever", "free", "genius", "guaranteed",
+      "hack", "hacks", "hidden", "honest", "huge", "immediately", "important", "impossible", "incredible", "insane",
+      "instant", "instantly", "key", "last", "limited", "literally", "massive", "million", "mistake", "mistakes",
+      "money", "never", "new", "now", "number", "perfect", "powerful", "proven", "quick", "real", "reason",
+      "reasons", "remember", "secret", "secrets", "serious", "shocking", "simple", "smart", "stop", "strategy",
+      "surprising", "today", "top", "transform", "triple", "truth", "ultimate", "unbelievable", "unique", "unlock",
+      "urgent", "warning", "wealth", "why", "win", "worst", "wrong", "you", "your", "zero"
+    ],
+    "fillers": ["uh", "um", "umm", "uhh", "er", "erm", "ah", "ahh", "hmm", "hm", "mm", "mhm", "uh-huh"]
+  },
+  "hi": {
+    "power": [
+      "सबसे", "ज़रूरी", "जरूरी", "गलती", "गलतियाँ", "सच", "सच्चाई", "पैसा", "पैसे", "मुफ़्त", "मुफ्त", "अभी", "कभी",
+      "हमेशा", "सीक्रेट", "राज़", "तरीका", "तरीक़े", "जानिए", "देखिए", "सीखिए", "बिल्कुल", "सिर्फ़", "सिर्फ", "नहीं",
+      "शानदार", "ज़बरदस्त", "जबरदस्त", "अद्भुत", "अच्छा", "बेहतरीन", "सबसे", "पहला", "पहली", "आख़िरी", "आखिरी",
+      "महत्वपूर्ण", "ख़ास", "खास", "नया", "नई", "आज", "कल", "जल्दी", "तुरंत", "आसान", "मुश्किल", "कठिन", "सही",
+      "ग़लत", "गलत", "सफल", "सफलता", "जीत", "हार", "ताक़त", "ताकत", "शक्ति", "दिमाग़", "दिमाग", "समझ", "मतलब",
+      "क्यों", "कैसे", "क्या", "कौन", "कहाँ", "कब", "बहुत", "ज़्यादा", "ज्यादा", "कम", "सब", "हर", "हरा"
+    ],
+    "fillers": ["अं", "उम", "हम्म", "हम", "आ", "एम", "म्म"]
+  }
+}
