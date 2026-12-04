@@ -13,8 +13,6 @@ export default defineConfig({
     port: 5174,
     strictPort: true,
     allowedHosts: true,
-    // The page imports ../../shared/caption-styles.json.
-    fs: { allow: ['..'] },
   },
   preview: {
     host: '0.0.0.0',

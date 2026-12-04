@@ -15,9 +15,8 @@ node_modules/
 desktop/release/
 desktop/dist/
 desktop/out/
-website/dist/
-website/.vite/
-website/.astro/
+/dist/
+/.vite/
 *.tsbuildinfo
 
 # Local data and scratch output
