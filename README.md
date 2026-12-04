@@ -3,7 +3,8 @@
 Free, offline AI captions for video. Everything runs on your own machine: no
 account, no upload, no watermark.
 
-The repository root is the product website (Vite + TypeScript); the rest of
+The repository root holds the built product website, which GitHub Pages
+serves; its source (Vite + TypeScript) is in `src/` and `public/`. The rest of
 the product lives in folders:
 
 | Folder     | What it is                                                        |
@@ -27,20 +28,26 @@ protocol used by the app and the library API.
 
 ## Website
 
+The source is in `src/` and `public/`. `npm run build` writes the site to
+`dist/` and then copies it to the repository root (`index.html`, `assets/`,
+`fonts/`, `media/`, `previews/`, `backdrops/`, `og.jpg`, `favicon.svg`),
+because GitHub Pages serves the root of the `main` branch as it is. Those
+root files are generated: edit `src/` or `public/`, run `npm run build` and
+commit the result.
+
 ```bash
 npm install
 npm run dev        # http://localhost:5174
-npm run build      # type-checks, then writes dist/
+npm run build      # type-checks, builds, publishes to the repository root
 npm run preview    # serves dist/ on http://localhost:4174
 ```
 
-Node 22.12 or newer. The build uses relative asset paths, so `dist/` can be
-hosted from any folder or sub-path (for example GitHub Pages at
-`/AiFreeCaption/`).
+Node 22.12 or newer. The build uses relative asset paths, so the site works
+from any folder or sub-path (it is published at `/AiFreeCaption/`).
 
 | Path                          | What it is                                                              |
 | ----------------------------- | ----------------------------------------------------------------------- |
-| `index.html`                  | All copy and markup                                                     |
+| `src/index.html`              | All copy and markup                                                     |
 | `src/styles.css`              | The whole design                                                        |
 | `src/gallery.ts`              | Style gallery: backdrop switch, auto-emoji switch, frame-by-frame stage |
 | `src/data.ts`                 | Presets, read from `shared/caption-styles.json`                         |
@@ -51,6 +58,7 @@ hosted from any folder or sub-path (for example GitHub Pages at
 | `public/backdrops/`           | AI-generated backdrops, 1280x720                                        |
 | `public/fonts/`               | Latin subsets of the shared font pack                                   |
 | `scripts/render_media.py`     | Renders all of the above with the engine                                |
+| `scripts/publish.mjs`         | Copies `dist/` to the repository root                                   |
 
 ### Media
 

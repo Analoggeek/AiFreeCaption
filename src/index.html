@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Caption Pro — Every word, on cue.</title>
+    <meta
+      name="description"
+      content="AI Caption Pro turns speech into word-perfect captions and burns them into your video on your own computer. 13 styles, 33 fonts, auto emoji, Hindi and 99 languages. No account, no upload, no watermark."
+    />
+    <meta name="theme-color" content="#f1ede4" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/inter-medium.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AI Caption Pro — Every word, on cue." />
+    <meta
+      property="og:description"
+      content="Word-perfect captions, burned into your video on your own computer. No account, no upload, no watermark."
+    />
+    <meta property="og:image" content="./og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+    <header class="masthead">
+      <div class="wrap masthead-inner">
+        <a class="wordmark" href="#" aria-label="AI Caption Pro home">
+          <img src="./favicon.svg" alt="" width="30" height="30" />
+          <span>AI Caption <b>Pro</b></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+          Menu
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <a href="#styles"><i aria-hidden="true">00:12</i>Styles</a>
+          <a href="#app"><i aria-hidden="true">00:31</i>App</a>
+          <a href="#how"><i aria-hidden="true">00:44</i>How it works</a>
+          <a href="#features"><i aria-hidden="true">00:58</i>Features</a>
+          <a href="#faq"><i aria-hidden="true">01:42</i>FAQ</a>
+          <a class="btn btn-ink btn-small" href="#download">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="cue"><span class="rec" aria-hidden="true"></span>Free · Offline · No watermark</p>
+            <h1 class="display" data-karaoke="loop">Every word,<br />on cue.</h1>
+            <p class="lede">
+              AI Caption Pro listens to your video, writes the captions and burns them in — word by word, in the
+              style you pick. It all runs on your own computer.
+            </p>
+            <div class="actions">
+              <a class="btn btn-ink" href="#download" data-os-download>Download</a>
+              <a class="btn btn-line" href="#styles">See the 13 styles</a>
+            </div>
+            <p class="note">Windows, macOS and Linux · English, Hindi and 99 more languages</p>
+          </div>
+
+          <figure class="monitor">
+            <div class="monitor-frame">
+              <video
+                class="monitor-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="./media/hero-poster.webp"
+                aria-label="Preview: captions appear word by word over a talking-head clip"
+                data-hero-video
+              >
+                <source src="./media/hero.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption class="monitor-strip">
+              <span class="tc" data-hero-tc>00:00:00:00</span>
+              <span class="monitor-style">Style 01/13 · Hormozi</span>
+              <button
+                class="transport"
+                type="button"
+                aria-label="Pause the preview"
+                data-video-toggle
+                data-paused="false"
+              >
+                <span class="transport-pause" aria-hidden="true"></span>
+                <span class="transport-play" aria-hidden="true"></span>
+              </button>
+            </figcaption>
+            <p class="fine">Rendered by the AI Caption Pro engine. The footage is AI-generated.</p>
+          </figure>
+        </div>
+      </section>
+
+      <!-- At a glance -->
+      <section class="ticker" aria-label="At a glance">
+        <ul class="ticker-track">
+          <li><span>00:01</span>13 caption styles</li>
+          <li><span>00:04</span>33 fonts</li>
+          <li><span>00:08</span>16 speech models</li>
+          <li><span>00:13</span>99 languages</li>
+          <li><span>00:17</span>5 subtitle formats</li>
+          <li><span>00:21</span>0 uploads</li>
+          <li><span>00:24</span>No watermark</li>
+          <li><span>00:27</span>No account</li>
+        </ul>
+        <ul class="ticker-track" aria-hidden="true">
+          <li><span>00:01</span>13 caption styles</li>
+          <li><span>00:04</span>33 fonts</li>
+          <li><span>00:08</span>16 speech models</li>
+          <li><span>00:13</span>99 languages</li>
+          <li><span>00:17</span>5 subtitle formats</li>
+          <li><span>00:21</span>0 uploads</li>
+          <li><span>00:24</span>No watermark</li>
+          <li><span>00:27</span>No account</li>
+        </ul>
+      </section>
+
+      <!-- Styles -->
+      <section id="styles" class="section">
+        <div class="wrap">
+          <header class="sec-head">
+            <div>
+              <p class="cue"><i>00:12</i>Styles</p>
+              <h2 class="display" data-karaoke>Pick a look.<br />Every word lands.</h2>
+            </div>
+            <p class="lede">
+              Every frame here came out of the same engine the app runs — not a mock-up. Change the backdrop,
+              switch on auto emoji, pick a style.
+            </p>
+          </header>
+
+          <div class="bay" data-gallery>
+            <div class="bay-stage">
+              <div class="stage-frame" data-stage-frame>
+                <img class="stage-caption" data-stage-caption alt="" width="1280" height="720" />
+                <div class="stage-hud">
+                  <span class="stage-count" data-stage-count>01 / 03</span>
+                  <button
+                    class="stage-toggle"
+                    type="button"
+                    aria-label="Pause the preview"
+                    data-stage-toggle
+                    data-paused="false"
+                  >
+                    <span class="transport-pause" aria-hidden="true"></span>
+                    <span class="transport-play" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="stage-info">
+                <p class="stage-title">
+                  <strong data-stage-name></strong>
+                  <span data-stage-tagline></span>
+                </p>
+                <p class="stage-meta">
+                  <span data-stage-best></span>
+                  <span class="stage-note" data-stage-note></span>
+                </p>
+              </div>
+              <div class="bay-controls">
+                <div class="backdrops" role="group" aria-label="Backdrop" data-backdrops></div>
+                <label class="switch">
+                  <input type="checkbox" data-emoji />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span>Auto emoji</span>
+                </label>
+              </div>
+            </div>
+
+            <ol class="bin" data-preset-grid></ol>
+          </div>
+          <p class="fine bay-fine">Captions are rendered by the AI Caption Pro engine. The backdrops are AI-generated.</p>
+        </div>
+      </section>
+
+      <!-- The app -->
+      <section id="app" class="section section-alt">
+        <div class="wrap">
+          <header class="sec-head">
+            <div>
+              <p class="cue"><i>00:31</i>The app</p>
+              <h2 class="display" data-karaoke>Open a video.<br />Pick a style.<br />Export.</h2>
+            </div>
+            <div>
+              <p class="lede">
+                One window: the caption list on the left, the video in the middle, styles and export on the right.
+              </p>
+              <ul class="ticks">
+                <li>Click a caption to jump to that moment</li>
+                <li>Fix a word before you export</li>
+                <li>Preview each style on your own footage, not on a thumbnail</li>
+              </ul>
+            </div>
+          </header>
+
+          <figure class="plate">
+            <img
+              src="./media/app-style.webp"
+              alt="AI Caption Pro with a clip open: the caption list on the left, the video with glowing Neon captions in the middle and the style presets on the right"
+              width="1440"
+              height="866"
+              loading="lazy"
+            />
+            <figcaption><b>Fig. 01</b>A clip open in the app, Neon style</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section id="how" class="section">
+        <div class="wrap">
+          <header class="sec-head">
+            <div>
+              <p class="cue"><i>00:44</i>How it works</p>
+              <h2 class="display" data-karaoke>Three steps.<br />One track.</h2>
+            </div>
+            <p class="lede">From a raw clip to a captioned video, without leaving your machine.</p>
+          </header>
+
+          <div class="track" data-track>
+            <div class="track-ruler" aria-hidden="true">
+              <span>00:00</span>
+              <span>00:20</span>
+              <span>00:40</span>
+              <span>01:00</span>
+            </div>
+            <div class="track-lane">
+              <article class="clip">
+                <p class="clip-n">01</p>
+                <h3>Open a video</h3>
+                <p>Any file FFmpeg can read: MP4, MOV, MKV, WebM and more. The app reads it locally — nothing is uploaded.</p>
+              </article>
+              <article class="clip">
+                <p class="clip-n">02</p>
+                <h3>Transcribe</h3>
+                <p>
+                  Pick a speech model — tiny is 75 MB, base 145 MB — and it runs on your CPU. The first run downloads
+                  the model; after that you are offline.
+                </p>
+              </article>
+              <article class="clip">
+                <p class="clip-n">03</p>
+                <h3>Style and export</h3>
+                <p>Choose a preset, tweak the colours, then export the captioned video or a subtitle file.</p>
+              </article>
+              <span class="track-playhead" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features" class="section">
+        <div class="wrap">
+          <header class="sec-head">
+            <div>
+              <p class="cue"><i>00:58</i>Features</p>
+              <h2 class="display" data-karaoke>Everything you need.<br />Nothing you don't.</h2>
+            </div>
+            <p class="lede">Eight things the app does, and no sign-up wall in front of any of them.</p>
+          </header>
+
+          <ol class="ledger">
+            <li>
+              <span class="n">01</span>
+              <h3>Runs offline</h3>
+              <p>Once the speech model is on your computer, the app needs no internet. Your footage never leaves the machine.</p>
+            </li>
+            <li>
+              <span class="n">02</span>
+              <h3>Word-level timing</h3>
+              <p>Every word is timed, so the highlight follows the voice instead of the whole sentence.</p>
+            </li>
+            <li>
+              <span class="n">03</span>
+              <h3>Hindi, Marathi and more</h3>
+              <p>Multilingual models cover 99 languages. The Devanagari Bold style shapes Hindi and Marathi properly.</p>
+            </li>
+            <li>
+              <span class="n">04</span>
+              <h3>Auto emoji</h3>
+              <p>More than 700 keywords add the right emoji to a caption — one per caption, and only if you want it.</p>
+            </li>
+            <li>
+              <span class="n">05</span>
+              <h3>13 styles, 33 fonts</h3>
+              <p>From bold word-pop to quiet lower-thirds. Every font is bundled and licensed for commercial use.</p>
+            </li>
+            <li>
+              <span class="n">06</span>
+              <h3>Fix it before you export</h3>
+              <p>Click a caption, correct the text, and export. What you see in the preview is what gets burned in.</p>
+            </li>
+            <li>
+              <span class="n">07</span>
+              <h3>Real video export</h3>
+              <p>H.264, H.265, VP9, ProRes or NVENC at full resolution, with your original audio.</p>
+            </li>
+            <li>
+              <span class="n">08</span>
+              <h3>No watermark, no limits</h3>
+              <p>No time cap, no account, no sign-up. Export as many videos as you like.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Formats and models -->
+      <section id="formats" class="section section-alt">
+        <div class="wrap">
+          <div class="specs-grid">
+            <div>
+              <p class="cue"><i>01:20</i>Formats</p>
+              <h2 class="display" data-karaoke>Video and subtitles,<br />your way.</h2>
+              <p class="lede">Burn the captions into a new video, or export the subtitle file for your editor.</p>
+              <dl class="spec">
+                <div>
+                  <dt>Video</dt>
+                  <dd>
+                    <ul>
+                      <li>MP4 · H.264</li>
+                      <li>MP4 · H.265</li>
+                      <li>WebM · VP9</li>
+                      <li>MOV · ProRes</li>
+                      <li>MP4 · NVENC</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Subtitles</dt>
+                  <dd>
+                    <ul>
+                      <li>SRT</li>
+                      <li>VTT</li>
+                      <li>TXT</li>
+                      <li>JSON</li>
+                      <li>ASS</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Input</dt>
+                  <dd>Any file FFmpeg can read, with its original audio.</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div>
+              <p class="cue"><i>01:28</i>Speech models</p>
+              <h3 class="display sub-display">Pick your speed</h3>
+              <p class="lede">
+                Bigger models hear better and take longer. All of them run on the CPU, and all of them work offline
+                once downloaded.
+              </p>
+              <ul class="models" data-models></ul>
+              <p class="legend">
+                <span class="key" aria-hidden="true"></span>Recommended · <span data-models-rest>6 more English-only models are in the app</span>
+              </p>
+            </div>
+          </div>
+
+          <figure class="plate">
+            <img
+              src="./media/app-export.webp"
+              alt="The export panel: codec, quality, encoder speed and audio choices for the video, and buttons for SRT, VTT, TXT, JSON and ASS subtitle files"
+              width="1440"
+              height="866"
+              loading="lazy"
+            />
+            <figcaption><b>Fig. 02</b>The export panel</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section class="privacy">
+        <div class="wrap">
+          <p class="cue"><i>01:35</i>Privacy</p>
+          <h2 class="display" data-karaoke>Your videos never leave your computer.</h2>
+          <p class="lede">
+            There is no server to upload to. The only time AI Caption Pro touches the network is the one-time speech
+            model download.
+          </p>
+          <ul class="no-list">
+            <li><strong>No account</strong><span>Open the app and start</span></li>
+            <li><strong>No upload</strong><span>Your footage stays local</span></li>
+            <li><strong>No watermark</strong><span>Full resolution, untouched</span></li>
+          </ul>
+          <p class="zero" aria-hidden="true"><strong>0</strong><span>Uploads</span></p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section">
+        <div class="wrap faq-grid">
+          <header class="sec-head">
+            <p class="cue"><i>01:42</i>FAQ</p>
+            <h2 class="display" data-karaoke>Questions,<br />answered.</h2>
+          </header>
+          <div class="faq">
+            <details>
+              <summary><span>Is it really free?</span></summary>
+              <p>Yes. No subscription, no account and no watermark on your exports.</p>
+            </details>
+            <details>
+              <summary><span>Does it work without internet?</span></summary>
+              <p>
+                Yes, after the first transcription. The speech model is downloaded once — 75 MB for tiny, 145 MB for
+                base — and then stays on your computer.
+              </p>
+            </details>
+            <details>
+              <summary><span>Which languages are supported?</span></summary>
+              <p>
+                The multilingual speech models cover 99 languages, including Hindi, Marathi, Spanish and Arabic.
+                English-only models are a little faster if you only need English.
+              </p>
+            </details>
+            <details>
+              <summary><span>Is there a watermark or a time limit?</span></summary>
+              <p>No. Exports are full resolution and unwatermarked, with no length limit.</p>
+            </details>
+            <details>
+              <summary><span>Can I edit the captions?</span></summary>
+              <p>
+                Yes. Click a caption in the list, fix the text and export. Subtitle files are written from the same
+                edited captions.
+              </p>
+            </details>
+            <details>
+              <summary><span>What do I need to run it?</span></summary>
+              <p>
+                A Windows, macOS or Linux computer. Transcription runs on the CPU, so a graphics card is not required
+                — a long video simply takes longer on a slow machine.
+              </p>
+            </details>
+            <details>
+              <summary><span>Can I use it for client work?</span></summary>
+              <p>The bundled fonts are under the SIL Open Font License, so they can be used in commercial videos.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download -->
+      <section id="download" class="download">
+        <div class="wrap">
+          <p class="cue"><i>01:55</i>Download</p>
+          <h2 class="display" data-karaoke>Get AI Caption Pro.</h2>
+          <p class="lede">Free. No account. No watermark.</p>
+
+          <ul class="builds">
+            <li class="build">
+              <span class="build-os">Windows</span>
+              <span class="build-files">
+                <a href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x64.exe"
+                  >AI-Caption-Pro-1.0.0-x64.exe</a
+                >
+                <span class="build-size">64-bit installer</span>
+              </span>
+              <a
+                class="btn btn-marker"
+                href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x64.exe"
+                >Download</a
+              >
+            </li>
+            <li class="build">
+              <span class="build-os">macOS</span>
+              <span class="build-files">
+                <a href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-arm64.dmg"
+                  >AI-Caption-Pro-1.0.0-arm64.dmg</a
+                >
+                <a href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x64.dmg"
+                  >AI-Caption-Pro-1.0.0-x64.dmg</a
+                >
+                <span class="build-size">Apple Silicon or Intel</span>
+              </span>
+              <span class="build-actions">
+                <a class="btn btn-marker" href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-arm64.dmg">Apple Silicon</a>
+                <a class="btn btn-marker" href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x64.dmg">Intel</a>
+              </span>
+            </li>
+            <li class="build">
+              <span class="build-os">Linux</span>
+              <span class="build-files">
+                <a href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x86_64.AppImage"
+                  >AI-Caption-Pro-1.0.0-x86_64.AppImage</a
+                >
+                <a href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-amd64.deb"
+                  >AI-Caption-Pro-1.0.0-amd64.deb</a
+                >
+                <span class="build-size">64-bit · AppImage or Debian package</span>
+              </span>
+              <a
+                class="btn btn-marker"
+                href="https://github.com/Analoggeek/AiFreeCaption/releases/download/v1.0.0/AI-Caption-Pro-1.0.0-x86_64.AppImage"
+                >Download</a
+              >
+            </li>
+          </ul>
+          <p class="fine download-fine">
+            Version 1.0.0 · The installers are not code signed, so Windows SmartScreen and macOS Gatekeeper warn on
+            first launch. <a href="https://github.com/Analoggeek/AiFreeCaption/releases">All releases</a>
+          </p>
+
+          <details class="source">
+            <summary>Or run it from source</summary>
+            <div class="code">
+              <pre><code id="source-commands">python -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -e engine
+cd desktop &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>
+              <button class="code-copy" type="button" data-copy="source-commands">Copy</button>
+            </div>
+            <p class="fine">
+              On Windows, activate the environment with <code>.venv\Scripts\activate</code>. Node 22.12 or newer is
+              needed for the desktop app.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <h2>Colophon</h2>
+          <p>
+            Set in Anton, Inter and Space Mono — three of the 33 fonts your captions can use. The captions on this
+            page were rendered by the app's own engine.
+          </p>
+        </div>
+        <div>
+          <h2>Links</h2>
+          <ul class="footer-links">
+            <li><a href="https://github.com/Analoggeek/AiFreeCaption">GitHub</a></li>
+            <li><a href="https://github.com/Analoggeek/AiFreeCaption/releases">Releases</a></li>
+            <li><a href="https://github.com/Analoggeek/AiFreeCaption/blob/main/LICENSE">License</a></li>
+            <li><a href="https://github.com/Analoggeek/AiFreeCaption/blob/main/engine/README.md">Engine docs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Legal</h2>
+          <p>
+            © <span data-year>2026</span> Analoggeek. All rights reserved. The bundled fonts are licensed under the
+            SIL Open Font License.
+          </p>
+        </div>
+      </div>
+      <p class="footer-wordmark" aria-hidden="true"><span>AI Caption <b>Pro</b></span></p>
+    </footer>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
