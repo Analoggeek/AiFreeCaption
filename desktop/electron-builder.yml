@@ -43,8 +43,9 @@ linux:
     - AppImage
     - deb
   category: Video
-  # A .deb needs a maintainer; electron-builder refuses to build one without
-  # an author email in package.json. Add "Name <email>" here if you want a
-  # contact address in the package metadata.
+  # A .deb needs a maintainer and a project URL: electron-builder refuses to
+  # build one without a maintainer here (or an author email in package.json)
+  # and without a homepage in package.json. Add "Name <email>" here if you
+  # want a contact address in the package metadata.
   maintainer: Analoggeek
   artifactName: AI-Caption-Pro-${version}-${arch}.${ext}
