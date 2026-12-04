@@ -39,7 +39,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.only == 'windows' && '[{"name":"Windows","os":"windows-latest"}]' || inputs.only == 'macos' && '[{"name":"macOS","os":"macos-latest"}]' || inputs.only == 'linux' && '[{"name":"Linux","os":"ubuntu-latest"}]' || '[{"name":"Windows","os":"windows-latest"},{"name":"macOS","os":"macos-latest"},{"name":"Linux","os":"ubuntu-latest"}]') }}
+      matrix: ${{ fromJSON(inputs.only == 'windows' && '{"include":[{"name":"Windows","os":"windows-latest"}]}' || inputs.only == 'macos' && '{"include":[{"name":"macOS","os":"macos-latest"}]}' || inputs.only == 'linux' && '{"include":[{"name":"Linux","os":"ubuntu-latest"}]}' || '{"include":[{"name":"Windows","os":"windows-latest"},{"name":"macOS","os":"macos-latest"},{"name":"Linux","os":"ubuntu-latest"}]}') }}
     steps:
       - uses: actions/checkout@v7
 
