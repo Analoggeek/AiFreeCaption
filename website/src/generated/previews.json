@@ -1,0 +1,186 @@
+{
+  "width": 1280,
+  "height": 720,
+  "step": 0.44,
+  "presets": [
+    {
+      "id": "hormozi",
+      "frames": [
+        "hormozi-0.webp",
+        "hormozi-1.webp",
+        "hormozi-2.webp"
+      ],
+      "emojiFrames": [
+        "hormozi-0-emoji.webp",
+        "hormozi-1-emoji.webp",
+        null
+      ]
+    },
+    {
+      "id": "mrbeast",
+      "frames": [
+        "mrbeast-0.webp",
+        "mrbeast-1.webp",
+        "mrbeast-2.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "karaoke",
+      "frames": [
+        "karaoke-0.webp",
+        "karaoke-1.webp",
+        "karaoke-2.webp",
+        "karaoke-3.webp"
+      ],
+      "emojiFrames": [
+        "karaoke-0-emoji.webp",
+        "karaoke-1-emoji.webp",
+        "karaoke-2-emoji.webp",
+        "karaoke-3-emoji.webp"
+      ]
+    },
+    {
+      "id": "minimal",
+      "frames": [
+        "minimal-0.webp",
+        "minimal-1.webp",
+        "minimal-2.webp",
+        "minimal-3.webp",
+        "minimal-4.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "bounce",
+      "frames": [
+        "bounce-0.webp",
+        "bounce-1.webp",
+        "bounce-2.webp"
+      ],
+      "emojiFrames": [
+        "bounce-0-emoji.webp",
+        "bounce-1-emoji.webp",
+        "bounce-2-emoji.webp"
+      ]
+    },
+    {
+      "id": "classic",
+      "frames": [
+        "classic-0.webp",
+        "classic-1.webp",
+        "classic-2.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "neon",
+      "frames": [
+        "neon-0.webp",
+        "neon-1.webp",
+        "neon-2.webp"
+      ],
+      "emojiFrames": [
+        "neon-0-emoji.webp",
+        "neon-1-emoji.webp",
+        "neon-2-emoji.webp"
+      ]
+    },
+    {
+      "id": "boxed",
+      "frames": [
+        "boxed-0.webp",
+        "boxed-1.webp",
+        "boxed-2.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "typewriter",
+      "frames": [
+        "typewriter-0.webp",
+        "typewriter-1.webp",
+        "typewriter-2.webp",
+        "typewriter-3.webp"
+      ],
+      "emojiFrames": [
+        "typewriter-0-emoji.webp",
+        "typewriter-1-emoji.webp",
+        "typewriter-2-emoji.webp",
+        "typewriter-3-emoji.webp"
+      ]
+    },
+    {
+      "id": "beast-yellow",
+      "frames": [
+        "beast-yellow-0.webp",
+        "beast-yellow-1.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null
+      ]
+    },
+    {
+      "id": "comic",
+      "frames": [
+        "comic-0.webp",
+        "comic-1.webp",
+        "comic-2.webp",
+        "comic-3.webp"
+      ],
+      "emojiFrames": [
+        "comic-0-emoji.webp",
+        "comic-1-emoji.webp",
+        "comic-2-emoji.webp",
+        "comic-3-emoji.webp"
+      ]
+    },
+    {
+      "id": "cinematic",
+      "frames": [
+        "cinematic-0.webp",
+        "cinematic-1.webp",
+        "cinematic-2.webp",
+        "cinematic-3.webp"
+      ],
+      "emojiFrames": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "devanagari-bold",
+      "frames": [
+        "devanagari-bold-0.webp",
+        "devanagari-bold-1.webp",
+        "devanagari-bold-2.webp"
+      ],
+      "emojiFrames": [
+        "devanagari-bold-0-emoji.webp",
+        "devanagari-bold-1-emoji.webp",
+        "devanagari-bold-2-emoji.webp"
+      ]
+    }
+  ]
+}

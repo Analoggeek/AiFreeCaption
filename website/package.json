@@ -1,0 +1,21 @@
+{
+  "name": "aicaption-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Product website for AI Caption Pro.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "media": "python scripts/render_media.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}

@@ -1,0 +1,57 @@
+# AI Caption Pro - website
+
+The product website: a single page built with Vite and TypeScript, no
+framework. Every caption on the page is rendered by the engine in `../engine`,
+so the gallery shows exactly what the desktop app produces.
+
+## Run
+
+```bash
+npm install
+npm run dev        # http://localhost:5174
+npm run build      # type-checks, then writes dist/
+npm run preview    # serves dist/ on http://localhost:4174
+```
+
+Node 22.12 or newer. The build uses relative asset paths, so `dist/` can be
+hosted from any folder or sub-path (for example GitHub Pages at
+`/AiFreeCaption/`).
+
+## Layout
+
+| Path                       | What it is                                                              |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `index.html`               | All copy and markup                                                     |
+| `src/styles.css`           | The whole design                                                        |
+| `src/gallery.ts`           | Style gallery: backdrop switch, auto-emoji switch, frame-by-frame stage |
+| `src/data.ts`              | Presets, read from `../shared/caption-styles.json`                      |
+| `src/generated/previews.json` | Which preview frames belong to which preset (written by the script)  |
+| `public/previews/`         | Transparent frames from the engine, one per word of each preset's text  |
+| `public/media/`            | Hero clip, its poster and the app screenshots                           |
+| `public/backdrops/`        | AI-generated backdrops, 1280x720                                        |
+| `public/fonts/`            | Latin subsets of the shared font pack                                   |
+| `scripts/render_media.py`  | Renders all of the above with the engine                                |
+
+## Media
+
+`scripts/render_media.py` runs `aicaption_engine.cli`, the same code the app
+uses. Run it from the repository root with the virtualenv active:
+
+```bash
+python website/scripts/render_media.py              # backdrops, fonts, previews, hero clip, og card
+python website/scripts/render_media.py previews     # only the gallery frames
+python website/scripts/render_media.py screens --screenshots a.png b.png
+```
+
+The gallery plays a preset by flipping through one frame per word, which is
+how the engine animates it; `Auto emoji` swaps in the frames rendered with
+`--emoji`. The app screenshots were captured from the running desktop app
+(`npm run dev:browser`) at 1440x900.
+
+## Before publishing
+
+- The download buttons say "Coming soon" until installers exist on the
+  GitHub releases page; replace the three `<span class="btn btn-disabled">`
+  elements in `index.html` with links when they do.
+- `og:image` is a relative path; set it to the full URL once the domain is
+  known.

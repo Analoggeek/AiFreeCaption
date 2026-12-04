@@ -11,7 +11,7 @@ This repository holds the three parts of the product:
 | `shared/` | Font pack, caption presets, emoji and keyword data used by all.    |
 | `tools/`  | Maintenance scripts (font pack, test vectors, preset contact sheet).|
 | `desktop/`| Electron app that drives the engine (in progress).                 |
-| `website/`| Product website (planned).                                         |
+| `website/`| Product website (Vite + TypeScript).                                |
 
 ## Engine
 
@@ -24,6 +24,15 @@ aicaption-engine info
 
 See [engine/README.md](engine/README.md) for the command line, the JSON-lines
 protocol used by the app and the library API.
+
+## Website
+
+```bash
+cd website && npm install && npm run dev      # http://localhost:5174
+```
+
+See [website/README.md](website/README.md) for the build and for how the
+pictures and the hero clip are rendered by the engine.
 
 ## Tests
 
