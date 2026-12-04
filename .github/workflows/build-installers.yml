@@ -91,8 +91,8 @@ jobs:
           DEBUG: electron-builder
         run: |
           set -o pipefail
-          npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log"
-          status=${PIPESTATUS[0]}
+          status=0
+          npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log" || status=$?
           if [ "$status" -eq 0 ]; then exit 0; fi
           # The whole log stays in the run; its tail is repeated as
           # annotations, so the reason is visible without downloading it.

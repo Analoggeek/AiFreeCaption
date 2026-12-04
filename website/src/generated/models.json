@@ -1,0 +1,100 @@
+{
+  "models": [
+    {
+      "id": "tiny",
+      "downloadMb": 75,
+      "englishOnly": false,
+      "recommended": true
+    },
+    {
+      "id": "tiny.en",
+      "downloadMb": 75,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "base",
+      "downloadMb": 145,
+      "englishOnly": false,
+      "recommended": true
+    },
+    {
+      "id": "base.en",
+      "downloadMb": 145,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "small",
+      "downloadMb": 484,
+      "englishOnly": false,
+      "recommended": true
+    },
+    {
+      "id": "small.en",
+      "downloadMb": 484,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "medium",
+      "downloadMb": 1530,
+      "englishOnly": false,
+      "recommended": true
+    },
+    {
+      "id": "medium.en",
+      "downloadMb": 1530,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "large-v3-turbo",
+      "downloadMb": 1620,
+      "englishOnly": false,
+      "recommended": true
+    },
+    {
+      "id": "large-v3",
+      "downloadMb": 3090,
+      "englishOnly": false,
+      "recommended": false
+    },
+    {
+      "id": "large-v2",
+      "downloadMb": 3090,
+      "englishOnly": false,
+      "recommended": false
+    },
+    {
+      "id": "large-v1",
+      "downloadMb": 3090,
+      "englishOnly": false,
+      "recommended": false
+    },
+    {
+      "id": "distil-small.en",
+      "downloadMb": 830,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "distil-medium.en",
+      "downloadMb": 1530,
+      "englishOnly": true,
+      "recommended": false
+    },
+    {
+      "id": "distil-large-v2",
+      "downloadMb": 1530,
+      "englishOnly": false,
+      "recommended": false
+    },
+    {
+      "id": "distil-large-v3",
+      "downloadMb": 1530,
+      "englishOnly": false,
+      "recommended": false
+    }
+  ]
+}
