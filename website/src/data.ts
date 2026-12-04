@@ -65,3 +65,6 @@ export const backdrops: Backdrop[] = [
 export const speechModels: SpeechModel[] = modelsJson.models.filter((model) => !model.englishOnly)
 
 export const largestModelMb: number = Math.max(...speechModels.map((model) => model.downloadMb))
+
+/** How many models the app offers that this page does not list. */
+export const unlistedModelCount: number = modelsJson.models.length - speechModels.length

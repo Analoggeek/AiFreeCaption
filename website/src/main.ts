@@ -1,5 +1,5 @@
 import './styles.css'
-import { largestModelMb, speechModels } from './data'
+import { largestModelMb, speechModels, unlistedModelCount } from './data'
 import { mountGallery } from './gallery'
 import { downloadFor } from './release'
 
@@ -283,6 +283,13 @@ if (modelList) {
     item.append(name, bar, size)
     modelList.append(item)
   }
+}
+
+// The count of models left out of the chart comes from the same catalogue.
+const modelRest = document.querySelector<HTMLElement>('[data-models-rest]')
+if (modelRest) {
+  const count = unlistedModelCount
+  modelRest.textContent = `${count} more English-only model${count === 1 ? ' is' : 's are'} in the app`
 }
 
 /* ------------------------------------------------------------------ download */

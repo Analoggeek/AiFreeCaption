@@ -82,7 +82,13 @@
             <figcaption class="monitor-strip">
               <span class="tc" data-hero-tc>00:00:00:00</span>
               <span class="monitor-style">Style 01/13 · Hormozi</span>
-              <button class="transport" type="button" aria-label="Pause the preview" data-video-toggle>
+              <button
+                class="transport"
+                type="button"
+                aria-label="Pause the preview"
+                data-video-toggle
+                data-paused="false"
+              >
                 <span class="transport-pause" aria-hidden="true"></span>
                 <span class="transport-play" aria-hidden="true"></span>
               </button>
@@ -136,7 +142,13 @@
                 <img class="stage-caption" data-stage-caption alt="" width="1280" height="720" />
                 <div class="stage-hud">
                   <span class="stage-count" data-stage-count>01 / 03</span>
-                  <button class="stage-toggle" type="button" aria-label="Pause the preview" data-stage-toggle>
+                  <button
+                    class="stage-toggle"
+                    type="button"
+                    aria-label="Pause the preview"
+                    data-stage-toggle
+                    data-paused="false"
+                  >
                     <span class="transport-pause" aria-hidden="true"></span>
                     <span class="transport-play" aria-hidden="true"></span>
                   </button>
@@ -348,7 +360,9 @@
                 once downloaded.
               </p>
               <ul class="models" data-models></ul>
-              <p class="legend"><span class="key" aria-hidden="true"></span>Recommended · 8 more English-only and distilled models are in the app</p>
+              <p class="legend">
+                <span class="key" aria-hidden="true"></span>Recommended · <span data-models-rest>6 more English-only models are in the app</span>
+              </p>
             </div>
           </div>
 
@@ -379,6 +393,7 @@
             <li><strong>No upload</strong><span>Your footage stays local</span></li>
             <li><strong>No watermark</strong><span>Full resolution, untouched</span></li>
           </ul>
+          <p class="zero" aria-hidden="true"><strong>0</strong><span>Uploads</span></p>
         </div>
       </section>
 
@@ -536,7 +551,7 @@ cd desktop &amp;&amp; npm install &amp;&amp; npm run dev</code></pre>
           </p>
         </div>
       </div>
-      <p class="footer-wordmark" aria-hidden="true">AI Caption <b>Pro</b></p>
+      <p class="footer-wordmark" aria-hidden="true"><span>AI Caption <b>Pro</b></span></p>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

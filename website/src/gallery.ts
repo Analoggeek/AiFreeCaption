@@ -51,6 +51,7 @@ export function mountGallery(root: HTMLElement): void {
   const stageToggle = need<HTMLButtonElement>(root, '[data-stage-toggle]')
 
   const state = { preset: presets[0].id, emoji: false, frame: 0, playing: true }
+  stageToggle.dataset.paused = 'false'
   let files: string[] = []
   let timer: number | undefined
   let onScreen = true

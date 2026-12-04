@@ -109,6 +109,10 @@ a {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 ::selection {
   background: var(--marker);
   color: var(--ink);
@@ -159,7 +163,7 @@ h1.display {
 }
 
 h2.display {
-  font-size: clamp(40px, 5.6vw, 88px);
+  font-size: clamp(40px, 5.4vw, 82px);
 }
 
 .sub-display {
@@ -675,6 +679,7 @@ h2.display {
 /* ---------------------------------------------------------------- style gallery */
 
 .bay {
+  --backdrop: url('/backdrops/creator.jpg');
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
   gap: clamp(28px, 3.6vw, 60px);
@@ -1171,6 +1176,10 @@ h2.display {
   margin-bottom: clamp(48px, 6vw, 84px);
 }
 
+.specs-grid h2 {
+  font-size: clamp(36px, 4.4vw, 64px);
+}
+
 .specs-grid .lede {
   margin-top: 22px;
 }
@@ -1287,6 +1296,36 @@ h2.display {
   padding: clamp(72px, 9vw, 128px) 0;
   background: var(--marker);
   border-top: 2px solid var(--ink);
+}
+
+.privacy .wrap {
+  position: relative;
+}
+
+/* The one number that matters, as large as the page allows. */
+.zero {
+  position: absolute;
+  top: -56px;
+  right: 0;
+  text-align: right;
+}
+
+.zero strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(220px, 31vw, 460px);
+  line-height: 0.78;
+}
+
+.zero span {
+  display: block;
+  margin-top: 22px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .privacy h2 {
@@ -1618,16 +1657,24 @@ h2.display {
   text-decoration: none;
 }
 
-.footer-wordmark {
+.footer p.footer-wordmark {
   margin-top: clamp(44px, 6vw, 84px);
-  margin-bottom: -0.075em;
+  color: var(--ink);
   font-family: var(--display);
   font-size: clamp(60px, 15.4vw, 240px);
   letter-spacing: 0.01em;
-  line-height: 0.84;
+  line-height: 1;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* Anton's capitals end at the baseline, 0.924em below the top of the line: the
+   box stops there, so the wordmark sits flush with the bottom of the page. */
+.footer-wordmark span {
+  display: block;
+  height: 0.93em;
+  overflow: hidden;
 }
 
 .footer-wordmark b {
@@ -1707,6 +1754,10 @@ h2.display {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .zero {
+    display: none;
+  }
+
   .bay-stage,
   .faq-grid .sec-head {
     position: static;
@@ -1750,6 +1801,18 @@ h2.display {
 
   .plate img {
     box-shadow: 7px 7px 0 var(--marker);
+  }
+
+  /* The caption sits in the lower third, so the controls move out of its way. */
+  .stage-hud {
+    top: 8px;
+    bottom: auto;
+    left: 8px;
+  }
+
+  .stage-toggle {
+    width: 26px;
+    height: 26px;
   }
 
   .preset {

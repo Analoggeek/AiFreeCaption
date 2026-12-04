@@ -406,9 +406,9 @@ def draw_mark(size: int) -> "Image.Image":
     """The app mark: CC in Anton on ink, with the lower half of the letters highlighted."""
     from PIL import Image, ImageDraw, ImageFont
 
-    font = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), round(size * 0.6))
+    font = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), round(size * 0.76))
     centre = (size / 2, size / 2 - size * 0.01)
-    bar = (round(size * 0.11), round(size * 0.41), round(size * 0.89), round(size * 0.70))
+    bar = (round(size * 0.11), round(size * 0.484), round(size * 0.89), round(size * 0.828))
 
     plain = Image.new("RGB", (size, size), INK)
     ImageDraw.Draw(plain).text(centre, "CC", font=font, fill=PAPER, anchor="mm")
@@ -452,7 +452,7 @@ def render_og() -> None:
         width, height = OG_SIZE
         card = Image.new("RGB", OG_SIZE, PAPER)
         draw = ImageDraw.Draw(card)
-        display = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), 140)
+        display = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), 124)
         name = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), 34)
         label = ImageFont.truetype(str(SHARED / "fonts" / "inter-extra-bold.ttf"), 24)
         small = ImageFont.truetype(str(SHARED / "fonts" / "inter-medium.ttf"), 20)
@@ -461,14 +461,14 @@ def render_og() -> None:
         card.paste(mark, (60, 48))
         draw.text((136, 48), "AI CAPTION PRO", font=name, fill=INK)
 
-        draw.text((56, 136), "EVERY WORD,", font=display, fill=INK)
-        left, top, right, bottom = draw.textbbox((56, 286), "ON CUE.", font=display)
-        draw.rectangle((left - 12, top + 30, right + 14, bottom + 8), fill=MARKER)
-        draw.text((56, 286), "ON CUE.", font=display, fill=INK)
+        draw.text((56, 142), "EVERY WORD,", font=display, fill=INK)
+        left, top, right, bottom = draw.textbbox((56, 276), "ON CUE.", font=display)
+        draw.rectangle((left - 12, top + 26, right + 14, bottom + 8), fill=MARKER)
+        draw.text((56, 276), "ON CUE.", font=display, fill=INK)
 
         # A frame from the hero backdrop with the engine's captions on it.
-        frame_width, frame_height = 520, 292
-        frame_x, frame_y = 620, 278
+        frame_width, frame_height = 474, 267
+        frame_x, frame_y = 668, 302
         draw.rectangle((frame_x + 14, frame_y + 14, frame_x + frame_width + 14, frame_y + frame_height + 14), fill=MARKER)
         backdrop = Image.open(BACKDROPS / "creator.jpg").convert("RGB").resize((frame_width, frame_height), Image.LANCZOS)
         card.paste(backdrop, (frame_x, frame_y))
@@ -503,7 +503,7 @@ def render_mark() -> None:
     cmap = font.getBestCmap()
     advances = font["hmtx"]
 
-    size, cap_height, tracking = 64, 38, 1.5
+    size, cap_height, tracking = 64, 42, 1.5
     scale = cap_height / font["OS/2"].sCapHeight
     letters = "CC"
     total = sum(advances[cmap[ord(letter)]][0] * scale for letter in letters) + tracking * (len(letters) - 1)
@@ -519,7 +519,7 @@ def render_mark() -> None:
     outline = " ".join(paths)
 
     # The bar covers the lower part of the letters; inside it they are ink on yellow.
-    bar = '<rect x="7" y="26" width="50" height="19" rx="2"/>'
+    bar = '<rect x="7" y="31" width="50" height="22" rx="2"/>'
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AI Caption Pro">
   <defs><clipPath id="bar">{bar}</clipPath></defs>
   <rect width="64" height="64" rx="13" fill="#131312"/>
