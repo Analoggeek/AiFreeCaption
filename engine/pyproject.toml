@@ -25,10 +25,12 @@ dependencies = [
   "uharfbuzz>=0.39.0",
   "requests>=2.31.0",
   "numpy>=1.26.0",
+  "pillow>=10.0",
+  "imageio-ffmpeg>=0.5.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pillow>=10.0"]
+dev = ["pytest>=8.0"]
 
 [project.scripts]
 aicaption-engine = "aicaption_engine.cli:main"

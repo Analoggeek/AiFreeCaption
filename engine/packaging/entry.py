@@ -1,6 +1,6 @@
-"""Entry point for freezing the engine into a single executable (PyInstaller).
+"""Entry point for freezing the engine with PyInstaller.
 
-    pyinstaller --onefile --name aicaption-engine engine/packaging/entry.py
+    python engine/packaging/freeze.py
 """
 
 from aicaption_engine.cli import main

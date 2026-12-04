@@ -38,13 +38,29 @@ video and an SRT file.
 ## Package
 
 ```bash
-npm run dist           # electron-builder -> release/
+python ../engine/packaging/freeze.py   # PyInstaller -> build/engine/
+npm run dist                           # electron-builder -> release/
 ```
 
-Before packaging, freeze the engine into `build/engine/` (see
-`build/engine/README.md`). `../shared` (fonts, presets, emoji data) and the
-demo clip are copied into the app's resources automatically. Code signing and
-an app icon are still to do.
+The first step freezes the Python engine into `build/engine/`; it needs the
+engine's dependencies and PyInstaller (`pip install -r ../engine/requirements.txt
+pyinstaller`) and has to run on the platform it targets. `npm run dist` then
+builds the app and writes the installers to `release/`:
+
+| Platform | Output |
+| --- | --- |
+| Windows | `AI-Caption-Pro-1.0.0-x64.exe` (NSIS) |
+| macOS | `AI-Caption-Pro-1.0.0-arm64.dmg` |
+| Linux | `AI-Caption-Pro-1.0.0-x86_64.AppImage`, `AI-Caption-Pro-1.0.0-amd64.deb` |
+
+`../shared` (fonts, presets, emoji data) and the demo clip are copied into the
+app's resources automatically. The icon is `build/icon.png`
+(`python scripts/make-icon.py` redraws it). The installers are not code
+signed.
+
+`.github/workflows/build-installers.yml` runs the whole pipeline on all three
+platforms: run it from the Actions tab, or push a `v*` tag to publish a
+release.
 
 ## Layout
 

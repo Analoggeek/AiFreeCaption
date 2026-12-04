@@ -68,13 +68,13 @@ export function resolveEngine(options: BridgeOptions): EngineCommand {
   if (bundled) return { command: bundled, args: [], env, label: bundled }
 
   if (options.resourcesPath) {
-    const binary = path.join(
-      options.resourcesPath,
-      'engine',
-      process.platform === 'win32' ? 'aicaption-engine.exe' : 'aicaption-engine',
-    )
-    if (!fs.existsSync(binary)) {
-      throw new Error(`The bundled engine is missing: ${binary}`)
+    const name = process.platform === 'win32' ? 'aicaption-engine.exe' : 'aicaption-engine'
+    const engineDir = path.join(options.resourcesPath, 'engine')
+    // A frozen engine is a folder (PyInstaller --onedir) or a single file.
+    const candidates = [path.join(engineDir, name), path.join(engineDir, 'aicaption-engine', name)]
+    const binary = candidates.find((candidate) => fs.existsSync(candidate))
+    if (!binary) {
+      throw new Error(`The bundled engine is missing: ${candidates[0]}`)
     }
     return { command: binary, args: [], env, label: 'bundled engine' }
   }
