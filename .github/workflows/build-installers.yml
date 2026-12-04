@@ -1,7 +1,7 @@
 name: Build installers
 
-# Builds the installers for all three platforms and, when a tag is given,
-# publishes them as a GitHub release.
+# Builds the installers for Windows, macOS (Apple Silicon and Intel) and
+# Linux and, when a tag is given, publishes them as a GitHub release.
 #
 #   - Actions tab > Build installers > Run workflow: build only, or type a tag
 #     such as v1.0.0 to publish a release. "only" limits a run to one platform.
@@ -18,13 +18,14 @@ on:
         required: false
         type: string
       only:
-        description: 'Build one platform only (windows, macos or linux)'
+        description: 'Build one platform only (windows, macos, macos-intel or linux)'
         required: false
         type: choice
         options:
           - ''
           - windows
           - macos
+          - macos-intel
           - linux
   push:
     tags:
@@ -39,7 +40,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.only == 'windows' && '{"include":[{"name":"Windows","os":"windows-latest"}]}' || inputs.only == 'macos' && '{"include":[{"name":"macOS","os":"macos-latest"}]}' || inputs.only == 'linux' && '{"include":[{"name":"Linux","os":"ubuntu-latest"}]}' || '{"include":[{"name":"Windows","os":"windows-latest"},{"name":"macOS","os":"macos-latest"},{"name":"Linux","os":"ubuntu-latest"}]}') }}
+      # The engine is frozen on the machine it is built for, so the Intel
+      # build needs an Intel Mac: macos-latest is Apple Silicon.
+      matrix: ${{ fromJSON(inputs.only == 'windows' && '{"include":[{"name":"Windows","os":"windows-latest"}]}' || inputs.only == 'macos' && '{"include":[{"name":"macOS","os":"macos-latest"}]}' || inputs.only == 'macos-intel' && '{"include":[{"name":"macOS (Intel)","os":"macos-26-intel","artifact":"macOS-Intel"}]}' || inputs.only == 'linux' && '{"include":[{"name":"Linux","os":"ubuntu-latest"}]}' || '{"include":[{"name":"Windows","os":"windows-latest"},{"name":"macOS","os":"macos-latest"},{"name":"macOS (Intel)","os":"macos-26-intel","artifact":"macOS-Intel"},{"name":"Linux","os":"ubuntu-latest"}]}') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -158,13 +161,13 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: dist-log-${{ matrix.name }}
+          name: dist-log-${{ matrix.artifact || matrix.name }}
           path: ${{ runner.temp }}/dist.log
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v7
         with:
-          name: installers-${{ matrix.name }}
+          name: installers-${{ matrix.artifact || matrix.name }}
           path: |
             desktop/release/*.exe
             desktop/release/*.dmg
@@ -227,6 +230,9 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" installers/SHA256SUMS.txt --clobber \
               > "$RUNNER_TEMP/gh-release.log" 2>&1 || status=$?
+            # The notes list every installer, so they are rewritten too.
+            gh release edit "$TAG" --notes-file notes.md \
+              >> "$RUNNER_TEMP/gh-release.log" 2>&1 || status=$?
           else
             gh release create "$TAG" "${files[@]}" installers/SHA256SUMS.txt \
               --target "$GITHUB_SHA" --title "AI Caption Pro $TAG" --notes-file notes.md \
