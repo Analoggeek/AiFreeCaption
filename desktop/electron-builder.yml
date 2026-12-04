@@ -9,10 +9,13 @@ directories:
   output: release
   buildResources: build
 asar: true
+# The main process uses only Electron and Node built-ins and the renderer is
+# bundled by Vite, so no node_modules are needed in the app.
 files:
   - dist/main/**/*
   - dist/renderer/**/*
   - package.json
+  - '!node_modules/**/*'
 extraResources:
   - from: ../shared
     to: shared
@@ -29,15 +32,15 @@ extraResources:
 win:
   target:
     - nsis
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: AI-Caption-Pro-${version}-${arch}.${ext}
 mac:
   target:
     - dmg
   category: public.app-category.video
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: AI-Caption-Pro-${version}-${arch}.${ext}
 linux:
   target:
     - AppImage
     - deb
   category: Video
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: AI-Caption-Pro-${version}-${arch}.${ext}

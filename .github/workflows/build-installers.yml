@@ -1,0 +1,151 @@
+name: Build installers
+
+# Builds the installers for all three platforms and, when a tag is given,
+# publishes them as a GitHub release.
+#
+#   - Actions tab > Build installers > Run workflow: build only, or type a tag
+#     such as v1.0.0 to publish a release.
+#   - Push a v* tag to build and publish.
+#
+# The engine is frozen with PyInstaller on each platform, because a frozen
+# Python program only runs on the platform it was built on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tag to publish, for example v1.0.0 (leave empty to build only)'
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          - name: macOS
+            os: macos-latest
+          - name: Linux
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the engine's dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r engine/requirements.txt pyinstaller
+
+      - name: Freeze the engine
+        run: python engine/packaging/freeze.py
+
+      # The frozen engine carries its own FFmpeg: render one captioned frame
+      # from the demo clip to prove that the bundle is complete.
+      - name: Check the frozen engine
+        shell: bash
+        run: |
+          engine=desktop/build/engine/aicaption-engine/aicaption-engine
+          if [ "$RUNNER_OS" = Windows ]; then engine="$engine.exe"; fi
+          "$engine" info
+          "$engine" --shared-dir shared still \
+            --transcript desktop/resources/sample/demo.json \
+            --input desktop/resources/sample/demo.mp4 \
+            --time 2 --out "$RUNNER_TEMP/check.png"
+          test -s "$RUNNER_TEMP/check.png"
+
+      - name: Install the app's dependencies
+        working-directory: desktop
+        run: npm ci
+
+      # AppImage needs FUSE to run the tool that builds it.
+      - name: Install FUSE
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2
+
+      - name: Build and package
+        working-directory: desktop
+        run: npm run dist
+        env:
+          # There is no signing certificate: build unsigned installers.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: build
+    if: inputs.release != '' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release || github.ref_name }}
+        run: |
+          shopt -s nullglob
+          files=(installers/*.exe installers/*.dmg installers/*.AppImage installers/*.deb)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No installers were built" >&2
+            exit 1
+          fi
+          ( cd installers && sha256sum "${files[@]#installers/}" ) > installers/SHA256SUMS.txt
+          {
+            echo "Caption your videos without uploading them: transcription, styling and export all run on your machine."
+            echo
+            echo "| File | Platform |"
+            echo "| --- | --- |"
+            for file in "${files[@]}"; do
+              case "$file" in
+                *.exe) platform="Windows" ;;
+                *-arm64.dmg) platform="macOS (Apple Silicon)" ;;
+                *-x64.dmg) platform="macOS (Intel)" ;;
+                *.dmg) platform="macOS" ;;
+                *.deb) platform="Linux (Debian, Ubuntu)" ;;
+                *.AppImage) platform="Linux (any distribution)" ;;
+              esac
+              echo "| \`$(basename "$file")\` | $platform |"
+            done
+            echo
+            echo "The installers are not code signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch. On Windows choose **More info > Run anyway**; on macOS **right-click the app > Open**."
+            echo
+            echo "Checksums are in \`SHA256SUMS.txt\`."
+          } > notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" installers/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" "${files[@]}" installers/SHA256SUMS.txt \
+              --target "$GITHUB_SHA" --title "AI Caption Pro $TAG" --notes-file notes.md
+          fi

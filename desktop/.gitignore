@@ -1,5 +1,7 @@
 node_modules/
 dist/
 release/
+build/engine/aicaption-engine/
+build/pyinstaller/
 .smoke/
 *.log
