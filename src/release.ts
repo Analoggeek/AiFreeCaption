@@ -8,7 +8,7 @@
  */
 
 const REPO = 'Analoggeek/AiFreeCaption'
-const BASE = `https://github.com/${REPO}/releases/download/v1.0.0/`
+const BASE = `https://github.com/${REPO}/releases/download/v1.1.0/`
 
 export interface Download {
   label: string
@@ -16,9 +16,9 @@ export interface Download {
 }
 
 export const downloads = {
-  windows: { label: 'Windows', href: `${BASE}AI-Caption-Pro-1.0.0-x64.exe` },
-  macos: { label: 'macOS', href: `${BASE}AI-Caption-Pro-1.0.0-arm64.dmg` },
-  linux: { label: 'Linux', href: `${BASE}AI-Caption-Pro-1.0.0-x86_64.AppImage` },
+  windows: { label: 'Windows', href: `${BASE}AI-Caption-Pro-1.1.0-x64.exe` },
+  macos: { label: 'macOS', href: `${BASE}AI-Caption-Pro-1.1.0-arm64.dmg` },
+  linux: { label: 'Linux', href: `${BASE}AI-Caption-Pro-1.1.0-x86_64.AppImage` },
 } satisfies Record<string, Download>
 
 /** The installer for an operating system, or undefined when there is none. */
@@ -28,7 +28,7 @@ export function downloadFor(os: string): Download | undefined {
 
 /** https://github.com/<repo>/releases/download/<tag>/<file> */
 const DOWNLOAD = new RegExp(`^https://github\\.com/${REPO}/releases/download/([^/]+)/([^/]+)$`)
-/** The version inside an installer name: AI-Caption-Pro-1.0.0-x64.exe */
+/** The version inside an installer name: AI-Caption-Pro-1.1.0-x64.exe */
 const VERSION_IN_NAME = /-(\d+\.\d+\.\d+)-/
 
 interface Release {
