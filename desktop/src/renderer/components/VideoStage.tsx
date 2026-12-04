@@ -67,8 +67,8 @@ export function VideoStage() {
   if (!video) {
     return (
       <div
-        className={`m-4 grid flex-1 place-items-center rounded-2xl border border-dashed transition ${
-          dragging ? 'border-cyan-400 bg-cyan-400/5' : 'border-white/10 bg-[#0e1118]'
+        className={`m-5 grid flex-1 place-items-center rounded-[3px] border-2 border-dashed transition ${
+          dragging ? 'border-ink bg-marker' : 'border-ink/40 bg-paper hover:border-ink'
         }`}
         onDragOver={(event) => {
           event.preventDefault()
@@ -77,16 +77,16 @@ export function VideoStage() {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
       >
-        <div className="flex max-w-sm flex-col items-center gap-3 text-center">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-cyan-300">
+        <div className="flex max-w-sm flex-col items-center gap-3 px-6 text-center">
+          <div className="grid h-14 w-14 place-items-center border-2 border-ink bg-marker">
             <Upload className="h-6 w-6" />
           </div>
-          <div className="text-base font-semibold">Drop a video here</div>
-          <p className="text-xs leading-relaxed text-slate-400">
+          <div className="font-display text-3xl leading-none tracking-[0.045em] uppercase">Drop a video here</div>
+          <p className="text-xs leading-relaxed text-ink-2">
             MP4, MOV, WebM, MKV or an audio file. Everything is processed on this computer; nothing is
             uploaded.
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-3 pt-1">
             <button type="button" className="btn-primary" onClick={() => void openVideo()}>
               <Film className="h-3.5 w-3.5" />
               Choose a file
@@ -106,9 +106,9 @@ export function VideoStage() {
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
     >
-      <div className="stage relative min-h-0 flex-1 p-4">
+      <div className="stage relative min-h-0 flex-1 p-5">
         <div
-          className="stage-frame relative mx-auto overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10"
+          className="stage-frame relative mx-auto overflow-hidden border-2 border-ink bg-black shadow-[8px_8px_0_#ffe500]"
           style={{ '--aspect': aspect } as CSSProperties}
         >
           <video
@@ -128,7 +128,7 @@ export function VideoStage() {
             onClick={toggle}
           />
           {!video.hasVideo ? (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center text-xs text-slate-500">
+            <div className="pointer-events-none absolute inset-0 grid place-items-center font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-paper">
               Audio only
             </div>
           ) : null}
@@ -143,16 +143,16 @@ export function VideoStage() {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 border-t border-white/5 px-4 py-2.5">
-        <button type="button" className="btn-ghost" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+      <div className="transport-bar flex shrink-0 items-center gap-3 border-t-2 border-ink px-4 py-2.5">
+        <button type="button" className="transport" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
-        <span className="w-28 text-xs tabular-nums text-slate-400">
-          {formatTime(time)} <span className="text-slate-600">/</span> {formatTime(duration)}
+        <span className="chip chip-ink px-2 py-1 text-[11px] tabular-nums">
+          {formatTime(time)} / {formatTime(duration)}
         </span>
         <input
           type="range"
-          className="h-1.5 min-w-0 flex-1 cursor-pointer"
+          className="seek min-w-0 flex-1"
           min={0}
           max={Math.max(duration, 0.1)}
           step={0.01}
@@ -165,17 +165,21 @@ export function VideoStage() {
         />
 
         {preview ? (
-          <div className="flex rounded-lg border border-white/10 p-0.5 text-xs">
+          <div className="flex overflow-hidden rounded-[3px] border-2 border-ink">
             <button
               type="button"
-              className={`rounded-md px-2 py-1 ${!previewActive ? 'bg-white/10 text-slate-100' : 'text-slate-400'}`}
+              className={`px-2 py-1 font-display text-[13px] leading-none tracking-[0.045em] uppercase transition ${
+                !previewActive ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-marker'
+              }`}
               onClick={() => setPreviewActive(false)}
             >
               Source
             </button>
             <button
               type="button"
-              className={`rounded-md px-2 py-1 ${previewActive ? 'bg-cyan-400 text-slate-950' : 'text-slate-400'}`}
+              className={`px-2 py-1 font-display text-[13px] leading-none tracking-[0.045em] uppercase transition ${
+                previewActive ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-marker'
+              }`}
               onClick={() => setPreviewActive(true)}
             >
               Preview

@@ -50,6 +50,8 @@ interface State {
   ready: boolean
   appInfo: AppInfo | null
   engineInfo: EngineInfo | null
+  /** Why the engine could not be started, or null when it is running. */
+  engineError: string | null
   library: StyleLibrary | null
   fonts: FontInfo[]
   models: ModelInfo[]
@@ -164,6 +166,7 @@ export const useApp = create<State>()((set, get) => {
     ready: false,
     appInfo: null,
     engineInfo: null,
+    engineError: null,
     library: null,
     fonts: [],
     models: [],
@@ -211,6 +214,7 @@ export const useApp = create<State>()((set, get) => {
           ready: true,
           appInfo,
           engineInfo,
+          engineError: null,
           library,
           settings: { ...settings, styleId },
           models: models.models,
@@ -218,7 +222,9 @@ export const useApp = create<State>()((set, get) => {
         })
       } catch (error) {
         const failure = failureOf(error)
-        set({ ready: true, notice: { kind: 'error', text: `The engine is not available: ${failure.message}` } })
+        // The reason stays on screen in the banner above the workspace, so
+        // it is not repeated as a notice that can be dismissed.
+        set({ ready: true, engineError: failure.message })
       }
     },
 

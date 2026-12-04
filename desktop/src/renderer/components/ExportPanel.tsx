@@ -17,13 +17,18 @@ export function ExportPanel() {
   const disabled = !video || !transcriptPath || Boolean(job)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2">
         <span className="panel-title">Video</span>
-        <p className="text-[11px] leading-relaxed text-slate-500">
+        <p className="text-[11px] leading-relaxed text-ink-3">
           Burns the captions into a copy of the video at full resolution.
         </p>
-        <button type="button" className="btn-primary justify-center py-2" disabled={disabled} onClick={() => void exportVideo()}>
+        <button
+          type="button"
+          className="btn-primary mt-1 justify-center py-2"
+          disabled={disabled}
+          onClick={() => void exportVideo()}
+        >
           <Film className="h-3.5 w-3.5" />
           Export captioned video
         </button>
@@ -91,7 +96,7 @@ export function ExportPanel() {
             <button
               key={format}
               type="button"
-              className="btn justify-center uppercase"
+              className="btn justify-center px-0"
               disabled={disabled}
               onClick={() => void exportSubtitles(format)}
             >
@@ -103,7 +108,6 @@ export function ExportPanel() {
           Uppercase
           <input
             type="checkbox"
-            className="h-4 w-4 accent-cyan-400"
             checked={settings.uppercase}
             onChange={(event) => void updateSettings({ uppercase: event.target.checked })}
           />
@@ -112,7 +116,6 @@ export function ExportPanel() {
           Leave emoji out
           <input
             type="checkbox"
-            className="h-4 w-4 accent-cyan-400"
             checked={settings.stripEmoji}
             onChange={(event) => void updateSettings({ stripEmoji: event.target.checked })}
           />
@@ -120,12 +123,12 @@ export function ExportPanel() {
       </section>
 
       {!transcriptPath ? (
-        <p className="flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-[11px] text-slate-500">
+        <p className="flex items-center gap-2 border-2 border-line bg-paper-3 px-3 py-2 text-[11px] text-ink-3">
           <FileText className="h-3.5 w-3.5 shrink-0" />
           Transcribe the video first; exports use the edited captions.
         </p>
       ) : (
-        <p className="flex items-center gap-2 text-[11px] text-slate-600">
+        <p className="flex items-center gap-2 text-[11px] text-ink-3">
           <Download className="h-3.5 w-3.5 shrink-0" />
           You choose where each file is saved.
         </p>

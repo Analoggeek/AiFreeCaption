@@ -80,6 +80,13 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      # How the packaged app finds the engine that ships inside it. The
+      # layout is the same on every platform, so one run covers them all.
+      - name: Check the engine lookup
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: npm run build:main && npm run smoke:bridge
+
       # AppImage needs FUSE to run the tool that builds it.
       - name: Install FUSE
         if: runner.os == 'Linux'
@@ -144,6 +151,32 @@ jobs:
                 printf '::error title=electron-builder::%s\n' "$line"
               done
           exit 1
+
+      # The app looks for its engine inside its own resources folder. Start
+      # the packaged engine through that lookup, so a release cannot ship
+      # with a path the app cannot start.
+      - name: Check the packaged engine
+        working-directory: desktop
+        shell: bash
+        run: |
+          resources=""
+          for candidate in \
+            release/mac*/AI\ Caption\ Pro.app/Contents/Resources \
+            release/win-unpacked/resources \
+            release/linux-unpacked/resources; do
+            if [ -d "$candidate" ]; then resources="$candidate"; break; fi
+          done
+          if [ -z "$resources" ]; then
+            echo "::error title=packaged engine::No unpacked app was found in desktop/release"
+            ls -la release
+            exit 1
+          fi
+          # Windows paths are printed with backslashes; Git Bash wants slashes.
+          engine=$(node scripts/engine-path.mjs "$resources" | tr '\\' '/')
+          echo "resources: $resources"
+          echo "engine: $engine"
+          test -f "$engine"
+          "$engine" info
 
       # Carriage returns are progress redraws: turned into line breaks, the
       # text between them is no longer hidden.

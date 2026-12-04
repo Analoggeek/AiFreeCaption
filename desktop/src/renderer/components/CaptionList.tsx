@@ -33,14 +33,14 @@ export function CaptionList() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between px-4 py-3">
+      <div className="flex h-12 shrink-0 items-center justify-between px-4">
         <span className="panel-title">Captions</span>
         {list.length ? <span className="chip">{list.length} cues</span> : null}
       </div>
 
       {list.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p className="text-xs leading-relaxed text-slate-500">
+          <p className="text-xs leading-relaxed text-ink-3">
             {video
               ? transcript
                 ? 'No captions for this style yet.'
@@ -62,12 +62,16 @@ export function CaptionList() {
             return (
               <li key={`${cue.start}-${index}`} ref={isActive ? activeRef : null}>
                 <div
-                  className={`group flex cursor-pointer gap-2 rounded-lg px-2 py-2 transition ${
-                    isActive ? 'bg-cyan-400/10 ring-1 ring-cyan-400/30' : 'hover:bg-white/5'
+                  className={`group flex cursor-pointer gap-2 border-l-4 px-2 py-2 transition ${
+                    isActive ? 'border-ink bg-marker' : 'border-transparent hover:bg-paper-2'
                   }`}
                   onClick={() => seekTo(cue.start + 0.02)}
                 >
-                  <span className="w-12 shrink-0 pt-0.5 text-[10px] tabular-nums text-slate-500">
+                  <span
+                    className={`w-12 shrink-0 pt-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                      isActive ? 'text-ink' : 'text-ink-3'
+                    }`}
+                  >
                     {formatTime(cue.start)}
                   </span>
                   {isEditing ? (
@@ -88,7 +92,7 @@ export function CaptionList() {
                         }}
                       />
                       <div className="flex gap-1">
-                        <button type="button" className="btn-ghost text-cyan-300" onClick={() => void commit(index)}>
+                        <button type="button" className="btn-ghost" onClick={() => void commit(index)}>
                           <Check className="h-3.5 w-3.5" /> Save
                         </button>
                         <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>
@@ -98,7 +102,7 @@ export function CaptionList() {
                     </div>
                   ) : (
                     <>
-                      <p className="min-w-0 flex-1 text-xs leading-snug text-slate-200">{cueText(cue.lines)}</p>
+                      <p className="min-w-0 flex-1 text-xs leading-snug text-ink">{cueText(cue.lines)}</p>
                       <button
                         type="button"
                         className="btn-ghost opacity-0 transition group-hover:opacity-100"
