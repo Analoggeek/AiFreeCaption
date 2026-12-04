@@ -39,13 +39,13 @@ jobs:
           - name: Linux
             os: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -82,12 +82,23 @@ jobs:
 
       - name: Build and package
         working-directory: desktop
-        run: npm run dist
+        shell: bash
         env:
           # There is no signing certificate: build unsigned installers.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -o pipefail
+          if ! npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log"; then
+            # The whole log stays in the run; its tail is repeated as an
+            # annotation, so the reason is visible without downloading it.
+            tail -c 3000 "$RUNNER_TEMP/dist.log" | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' \
+              | fold -w 500 | head -6 | while IFS= read -r line; do
+                printf '::error title=electron-builder::%s\n' "$line"
+              done
+            exit 1
+          fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installers-${{ matrix.name }}
           path: |
@@ -105,7 +116,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: installers
           merge-multiple: true
