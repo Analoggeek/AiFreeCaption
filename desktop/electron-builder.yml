@@ -1,0 +1,43 @@
+# Packaging for AI Caption Pro (electron-builder).
+#
+# The Python engine is not bundled by npm: build it once per platform (see
+# README.md) and put the result in build/engine/ before running `npm run dist`.
+appId: com.analoggeek.aicaption
+productName: AI Caption Pro
+copyright: Copyright © 2026 Analoggeek
+directories:
+  output: release
+  buildResources: build
+asar: true
+files:
+  - dist/main/**/*
+  - dist/renderer/**/*
+  - package.json
+extraResources:
+  - from: ../shared
+    to: shared
+    filter:
+      - '**/*'
+  - from: resources/sample
+    to: sample
+    filter:
+      - '**/*'
+  - from: build/engine
+    to: engine
+    filter:
+      - '**/*'
+win:
+  target:
+    - nsis
+  artifactName: ${productName}-${version}-${arch}.${ext}
+mac:
+  target:
+    - dmg
+  category: public.app-category.video
+  artifactName: ${productName}-${version}-${arch}.${ext}
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Video
+  artifactName: ${productName}-${version}-${arch}.${ext}
