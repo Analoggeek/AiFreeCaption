@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "engine": "demo",
+  "model": "demo",
+  "language": "en",
+  "languageProbability": 1.0,
+  "duration": 6.5,
+  "text": "This is a demo clip for AI Caption Pro. Pick a style on the right, then export the video or the subtitle file.",
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.0,
+      "end": 6.3,
+      "text": "This is a demo clip for AI Caption Pro. Pick a style on the right, then export the video or the subtitle file.",
+      "words": [
+        {
+          "text": "This",
+          "start": 0.0,
+          "end": 0.2,
+          "probability": 1.0
+        },
+        {
+          "text": "is",
+          "start": 0.2,
+          "end": 0.35,
+          "probability": 1.0
+        },
+        {
+          "text": "a",
+          "start": 0.35,
+          "end": 0.45,
+          "probability": 1.0
+        },
+        {
+          "text": "demo",
+          "start": 0.45,
+          "end": 0.75,
+          "probability": 1.0
+        },
+        {
+          "text": "clip",
+          "start": 0.75,
+          "end": 1.05,
+          "probability": 1.0
+        },
+        {
+          "text": "for",
+          "start": 1.05,
+          "end": 1.2,
+          "probability": 1.0
+        },
+        {
+          "text": "AI",
+          "start": 1.2,
+          "end": 1.5,
+          "probability": 1.0
+        },
+        {
+          "text": "Caption",
+          "start": 1.5,
+          "end": 1.85,
+          "probability": 1.0
+        },
+        {
+          "text": "Pro.",
+          "start": 1.85,
+          "end": 2.25,
+          "probability": 1.0
+        },
+        {
+          "text": "Pick",
+          "start": 2.6,
+          "end": 2.8,
+          "probability": 1.0
+        },
+        {
+          "text": "a",
+          "start": 2.8,
+          "end": 2.92,
+          "probability": 1.0
+        },
+        {
+          "text": "style",
+          "start": 2.92,
+          "end": 3.25,
+          "probability": 1.0
+        },
+        {
+          "text": "on",
+          "start": 3.25,
+          "end": 3.4,
+          "probability": 1.0
+        },
+        {
+          "text": "the",
+          "start": 3.4,
+          "end": 3.52,
+          "probability": 1.0
+        },
+        {
+          "text": "right,",
+          "start": 3.52,
+          "end": 3.95,
+          "probability": 1.0
+        },
+        {
+          "text": "then",
+          "start": 4.15,
+          "end": 4.35,
+          "probability": 1.0
+        },
+        {
+          "text": "export",
+          "start": 4.35,
+          "end": 4.7,
+          "probability": 1.0
+        },
+        {
+          "text": "the",
+          "start": 4.7,
+          "end": 4.82,
+          "probability": 1.0
+        },
+        {
+          "text": "video",
+          "start": 4.82,
+          "end": 5.2,
+          "probability": 1.0
+        },
+        {
+          "text": "or",
+          "start": 5.2,
+          "end": 5.32,
+          "probability": 1.0
+        },
+        {
+          "text": "the",
+          "start": 5.32,
+          "end": 5.44,
+          "probability": 1.0
+        },
+        {
+          "text": "subtitle",
+          "start": 5.44,
+          "end": 5.85,
+          "probability": 1.0
+        },
+        {
+          "text": "file.",
+          "start": 5.85,
+          "end": 6.3,
+          "probability": 1.0
+        }
+      ]
+    }
+  ]
+}

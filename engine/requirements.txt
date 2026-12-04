@@ -1,0 +1,6 @@
+# Runtime dependencies of the AI Caption Pro engine.
+# faster-whisper pulls in ctranslate2, tokenizers, onnxruntime (VAD) and PyAV.
+faster-whisper>=1.1.0,<2.0.0
+uharfbuzz>=0.39.0
+requests>=2.31.0
+numpy>=1.26.0
