@@ -37,6 +37,7 @@ class RenderOptions:
     audio: str = "auto"  # auto | copy | aac | none
     audio_bitrate: str = "192k"
     faststart: bool = True
+    scale: float = 1.0  # 0 < scale <= 1; below 1 the output is a small preview
 
     def encoder_args(self) -> list[str]:
         if self.codec not in CODECS:
@@ -46,6 +47,25 @@ class RenderOptions:
             )
         _, template = CODECS[self.codec]
         return [item.format(preset=self.preset, crf=self.crf) for item in template]
+
+    def scale_filter(self) -> str:
+        """``scale`` filter for a preview, or an empty string at full size.
+
+        The captions are always laid out for the full frame and scaled with
+        it, so a preview is exactly the final video at a lower resolution.
+        Both sides are rounded down to an even number of pixels.
+        """
+        if not 0.0 < self.scale <= 1.0:
+            raise RenderError("The render scale must be greater than 0 and at most 1.")
+        if self.scale == 1.0:
+            return ""
+        return f"scale=trunc(iw*{self.scale}/2)*2:trunc(ih*{self.scale}/2)*2"
+
+    def output_size(self, width: int | None, height: int | None) -> tuple[int | None, int | None]:
+        """Frame size of the encoded file for a source of *width* x *height*."""
+        if not width or not height:
+            return width, height
+        return 2 * int(width * self.scale / 2), 2 * int(height * self.scale / 2)
 
 
 def _ass_filter(ass_path: Path, fonts_dir: Path) -> str:
@@ -182,6 +202,7 @@ def render_video(
                     f"{stream.width}x{stream.height} band at {stream.x},{stream.y}"
                 )
 
+        scale = options.scale_filter()
         args: list[str] = ["-i", str(source)]
         if stream:
             args += [
@@ -200,11 +221,18 @@ def render_video(
                 f"[0:v]{_ass_filter(ass_path, Path(fonts_dir))}[v];"
                 f"[1:v]{_overlay_conversion(info)}[e];"
                 f"[v][e]overlay=x={stream.x}:y={stream.y}:format=auto:"
-                "eof_action=repeat:repeatlast=1:shortest=1[out]"
+                "eof_action=repeat:repeatlast=1:shortest=1"
+                + (f",{scale}" if scale else "")
+                + "[out]"
             )
             args += ["-filter_complex", graph, "-map", "[out]"]
         else:
-            args += ["-vf", _ass_filter(ass_path, Path(fonts_dir)), "-map", "0:v:0"]
+            args += [
+                "-vf",
+                _ass_filter(ass_path, Path(fonts_dir)) + (f",{scale}" if scale else ""),
+                "-map",
+                "0:v:0",
+            ]
         args += _audio_args(options, info)
         args += ["-c:v", CODECS[options.codec][0], *options.encoder_args()]
         args += _container_args(target, options)
@@ -222,11 +250,12 @@ def render_video(
         )
         if emitter:
             emitter.progress("render", 1.0, "Done")
+        width, height = options.output_size(info.width, info.height)
         return {
             "output": str(target),
             "duration": info.duration,
-            "width": info.width,
-            "height": info.height,
+            "width": width,
+            "height": height,
             "cues": len(layout.cues),
             "emojiSprites": stream.sprites if stream else 0,
             "codec": options.codec,

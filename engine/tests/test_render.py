@@ -41,6 +41,20 @@ def test_encoder_args() -> None:
     assert "h264" in info.value.details["available"]
 
 
+def test_preview_scale() -> None:
+    assert RenderOptions().scale_filter() == ""
+    assert RenderOptions().output_size(1920, 1080) == (1920, 1080)
+    half = RenderOptions(scale=0.5)
+    assert half.scale_filter() == "scale=trunc(iw*0.5/2)*2:trunc(ih*0.5/2)*2"
+    assert half.output_size(1920, 1080) == (960, 540)
+    assert RenderOptions(scale=1 / 3).output_size(1920, 1080) == (640, 360)
+    assert RenderOptions(scale=1 / 3).output_size(1080, 1920) == (360, 640)
+    assert RenderOptions(scale=0.5).output_size(None, None) == (None, None)
+    for bad in (0.0, -0.5, 1.5):
+        with pytest.raises(RenderError):
+            RenderOptions(scale=bad).scale_filter()
+
+
 def test_colour_matrix() -> None:
     assert colour_matrix("bt709", 480) == "bt709"
     assert colour_matrix("ITU601", 1080) == "bt601"
@@ -251,6 +265,39 @@ def test_render_video(tmp_path, sample_video, transcript, make_layout, shared_di
     events = [json.loads(line) for line in out.getvalue().splitlines()]
     assert events[-1]["progress"] == 1.0
     assert {event["stage"] for event in events} == {"render"}
+
+
+def test_render_video_preview_scale(tmp_path, sample_video, transcript, make_layout, shared_dir, emoji_font, ffmpeg) -> None:
+    layout = make_layout(transcript, "hormozi", style={"emoji": True}, width=320, height=180)
+    target = tmp_path / "preview.mp4"
+    result = render_video(
+        sample_video,
+        target,
+        build_ass(layout),
+        layout,
+        fonts_dir=shared_dir / "fonts",
+        emoji_font=emoji_font,
+        options=RenderOptions(preset="ultrafast", scale=0.5),
+        ffmpeg=ffmpeg,
+    )
+    assert (result["width"], result["height"]) == (160, 90)
+    info = probe_media(target)
+    assert (info.width, info.height) == (160, 90)
+    assert info.duration == pytest.approx(2.0, abs=0.1)
+
+    plain = make_layout(transcript, "minimal", width=320, height=180)
+    target = tmp_path / "preview_plain.mp4"
+    result = render_video(
+        sample_video,
+        target,
+        build_ass(plain),
+        plain,
+        fonts_dir=shared_dir / "fonts",
+        options=RenderOptions(preset="ultrafast", scale=0.5),
+        ffmpeg=ffmpeg,
+    )
+    assert (result["width"], result["height"]) == (160, 90)
+    assert (probe_media(target).width, probe_media(target).height) == (160, 90)
 
 
 def test_render_video_without_emoji(tmp_path, sample_video, transcript, make_layout, shared_dir, emoji_font, ffmpeg) -> None:

@@ -310,6 +310,7 @@ def cmd_render(args: argparse.Namespace, emitter: Emitter, cancel: threading.Eve
         audio=args.audio,
         audio_bitrate=args.audio_bitrate,
         faststart=not args.no_faststart,
+        scale=args.scale,
     )
     return render_video(
         args.input,
@@ -471,6 +472,7 @@ def build_parser() -> argparse.ArgumentParser:
     render.add_argument("--audio", default="auto", choices=["auto", "copy", "aac", "none"])
     render.add_argument("--audio-bitrate", default="192k")
     render.add_argument("--no-faststart", action="store_true")
+    render.add_argument("--scale", type=float, default=1.0, help="output size as a fraction of the input (previews)")
     render.add_argument("--work-dir", default=None, help="keep intermediate files here")
     render.add_argument("--title", default=PRODUCT_NAME)
     _add_style_options(render)
