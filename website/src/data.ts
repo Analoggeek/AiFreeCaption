@@ -1,4 +1,5 @@
 import stylesJson from '../../shared/caption-styles.json'
+import modelsJson from './generated/models.json'
 import previewsJson from './generated/previews.json'
 
 export interface Preset {
@@ -20,6 +21,13 @@ export interface Backdrop {
   id: string
   label: string
   src: string
+}
+
+export interface SpeechModel {
+  id: string
+  downloadMb: number
+  englishOnly: boolean
+  recommended: boolean
 }
 
 /** The presets, straight from the file the engine and the app use. */
@@ -52,3 +60,8 @@ export const backdrops: Backdrop[] = [
   { id: 'gaming', label: 'Gaming', src: './backdrops/gaming.jpg' },
   { id: 'vlog', label: 'Vlog', src: './backdrops/vlog.jpg' },
 ]
+
+/** The multilingual speech models, straight from the engine's catalogue. */
+export const speechModels: SpeechModel[] = modelsJson.models.filter((model) => !model.englishOnly)
+
+export const largestModelMb: number = Math.max(...speechModels.map((model) => model.downloadMb))

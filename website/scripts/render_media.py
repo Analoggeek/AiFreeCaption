@@ -9,6 +9,7 @@ imageio-ffmpeg, which the engine already depends on):
     python website/scripts/render_media.py hero og
     python website/scripts/render_media.py backdrops
     python website/scripts/render_media.py screens --screenshots shot-a.png shot-b.png
+    python website/scripts/render_media.py models mark
 
 What it writes (all of it is committed):
 
@@ -20,6 +21,8 @@ What it writes (all of it is committed):
   on a backdrop with captions burned in by the engine;
 * ``website/public/og.jpg`` - the Open Graph card;
 * ``website/public/fonts/*.woff2`` - Latin subsets of the shared font pack;
+* ``website/public/favicon.svg`` - the mark (CC in Anton, half highlighted);
+* ``website/src/generated/models.json`` - the engine's speech model catalogue;
 * ``website/public/backdrops/*.jpg`` - the backdrops, cropped to 16:9;
 * ``website/public/media/app-*.webp`` - app screenshots (converted from PNGs
   captured from the running desktop app).
@@ -97,15 +100,19 @@ HERO_WORDS: list[tuple[str, float, float]] = [
 HERO_POSTER_TIME = 1.30
 
 OG_SIZE = (1200, 630)
-OG_STYLE = "neon"
-OG_TEXT = "FREE AI CAPTIONS"
+OG_STYLE = "hormozi"
+OG_TEXT = "THIS CHANGES EVERYTHING"
+
+PAPER = (241, 237, 228)
+INK = (19, 19, 18)
+MARKER = (255, 229, 0)
 
 # Latin subsets of the shared font pack (see shared/fonts/licenses).
 WEB_FONTS = {
-    "montserrat-black.woff2": ("montserrat-black.ttf", 900),
-    "montserrat-extra-bold.woff2": ("montserrat-extra-bold.ttf", 800),
+    "anton.woff2": ("anton.ttf", 400),
     "inter-medium.woff2": ("inter-medium.ttf", 500),
     "inter-extra-bold.woff2": ("inter-extra-bold.ttf", 800),
+    "space-mono-bold.woff2": ("space-mono-bold.ttf", 700),
 }
 SUBSET_UNICODES = (
     "U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,"
@@ -395,6 +402,27 @@ def render_hero() -> None:
 # --------------------------------------------------------------------------- Open Graph card
 
 
+def draw_mark(size: int) -> "Image.Image":
+    """The app mark: CC in Anton on ink, with the lower half of the letters highlighted."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    font = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), round(size * 0.6))
+    centre = (size / 2, size / 2 - size * 0.01)
+    bar = (round(size * 0.11), round(size * 0.41), round(size * 0.89), round(size * 0.70))
+
+    plain = Image.new("RGB", (size, size), INK)
+    ImageDraw.Draw(plain).text(centre, "CC", font=font, fill=PAPER, anchor="mm")
+    marked = Image.new("RGB", (size, size), MARKER)
+    ImageDraw.Draw(marked).text(centre, "CC", font=font, fill=INK, anchor="mm")
+
+    mark = Image.new("RGB", (size, size), INK)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=round(size * 0.2), fill=255)
+    mark.paste(plain, (0, 0), mask)
+    mark.paste(marked.crop(bar), (bar[0], bar[1]))
+    return mark
+
+
 def render_og() -> None:
     from PIL import Image, ImageDraw, ImageFont
 
@@ -422,39 +450,106 @@ def render_og() -> None:
         )
 
         width, height = OG_SIZE
-        backdrop = Image.open(BACKDROPS / "gaming.jpg").convert("RGB")
-        scale = max(width / backdrop.width, height / backdrop.height)
-        backdrop = backdrop.resize((round(backdrop.width * scale), round(backdrop.height * scale)), Image.LANCZOS)
-        left = (backdrop.width - width) // 2
-        top = (backdrop.height - height) // 2
-        card = backdrop.crop((left, top, left + width, top + height))
-
-        # Darken the photo so the text reads, a little more at the bottom.
-        shade = Image.new("L", (1, height))
-        for y in range(height):
-            shade.putpixel((0, y), round(150 + 70 * (y / height) ** 2))
-        shade = shade.resize((width, height))
-        card = Image.composite(Image.new("RGB", card.size, (6, 8, 12)), card, shade)
-
-        caption = Image.open(still).convert("RGBA")
-        caption = caption.resize((round(WIDTH * 0.78), round(HEIGHT * 0.78)), Image.LANCZOS)
-        card.paste(caption, ((width - caption.width) // 2, height - caption.height - 6), caption)
-
+        card = Image.new("RGB", OG_SIZE, PAPER)
         draw = ImageDraw.Draw(card)
-        display = ImageFont.truetype(str(SHARED / "fonts" / "montserrat-black.ttf"), 76)
-        body = ImageFont.truetype(str(SHARED / "fonts" / "inter-medium.ttf"), 30)
-        label = ImageFont.truetype(str(SHARED / "fonts" / "inter-extra-bold.ttf"), 20)
-        draw.rounded_rectangle((56, 52, 112, 108), radius=14, fill=(25, 240, 255))
-        draw.text((84, 80), "CC", font=label, fill=(4, 16, 22), anchor="mm")
-        draw.text((128, 80), "AI CAPTION PRO", font=label, fill=(25, 240, 255), anchor="lm")
-        draw.text((56, 132), "Free AI captions", font=display, fill=(255, 255, 255))
-        draw.text((56, 216), "for video. 100% offline.", font=display, fill=(255, 255, 255))
-        draw.text((58, 316), "No account. No upload. No watermark.", font=body, fill=(200, 212, 228))
+        display = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), 140)
+        name = ImageFont.truetype(str(SHARED / "fonts" / "anton.ttf"), 34)
+        label = ImageFont.truetype(str(SHARED / "fonts" / "inter-extra-bold.ttf"), 24)
+        small = ImageFont.truetype(str(SHARED / "fonts" / "inter-medium.ttf"), 20)
 
-        card.save(PUBLIC / "og.jpg", quality=88, optimize=True)
+        mark = draw_mark(60)
+        card.paste(mark, (60, 48))
+        draw.text((136, 48), "AI CAPTION PRO", font=name, fill=INK)
+
+        draw.text((56, 136), "EVERY WORD,", font=display, fill=INK)
+        left, top, right, bottom = draw.textbbox((56, 286), "ON CUE.", font=display)
+        draw.rectangle((left - 12, top + 30, right + 14, bottom + 8), fill=MARKER)
+        draw.text((56, 286), "ON CUE.", font=display, fill=INK)
+
+        # A frame from the hero backdrop with the engine's captions on it.
+        frame_width, frame_height = 520, 292
+        frame_x, frame_y = 620, 278
+        draw.rectangle((frame_x + 14, frame_y + 14, frame_x + frame_width + 14, frame_y + frame_height + 14), fill=MARKER)
+        backdrop = Image.open(BACKDROPS / "creator.jpg").convert("RGB").resize((frame_width, frame_height), Image.LANCZOS)
+        card.paste(backdrop, (frame_x, frame_y))
+        caption = Image.open(still).convert("RGBA").resize((frame_width, frame_height), Image.LANCZOS)
+        card.paste(caption, (frame_x, frame_y), caption)
+        draw.rectangle(
+            (frame_x - 3, frame_y - 3, frame_x + frame_width + 2, frame_y + frame_height + 2),
+            outline=INK,
+            width=3,
+        )
+
+        draw.text((60, 548), "FREE  /  OFFLINE  /  NO WATERMARK", font=label, fill=INK)
+        draw.text((60, 584), "13 styles, 33 fonts, 99 languages. Windows, macOS, Linux.", font=small, fill=(69, 67, 62))
+
+        card.save(PUBLIC / "og.jpg", quality=90, optimize=True)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     log("wrote og.jpg")
+
+
+# --------------------------------------------------------------------------- the mark
+
+
+def render_mark() -> None:
+    """The favicon: the same mark as a vector, with CC taken from Anton's outlines."""
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(SHARED / "fonts" / "anton.ttf")
+    glyphs = font.getGlyphSet()
+    cmap = font.getBestCmap()
+    advances = font["hmtx"]
+
+    size, cap_height, tracking = 64, 38, 1.5
+    scale = cap_height / font["OS/2"].sCapHeight
+    letters = "CC"
+    total = sum(advances[cmap[ord(letter)]][0] * scale for letter in letters) + tracking * (len(letters) - 1)
+    x = (size - total) / 2
+    base = (size + cap_height) / 2
+
+    paths = []
+    for letter in letters:
+        pen = SVGPathPen(glyphs, ntos=lambda value: f"{value:.1f}".rstrip("0").rstrip("."))
+        glyphs[cmap[ord(letter)]].draw(TransformPen(pen, (scale, 0, 0, -scale, x, base)))
+        paths.append(pen.getCommands())
+        x += advances[cmap[ord(letter)]][0] * scale + tracking
+    outline = " ".join(paths)
+
+    # The bar covers the lower part of the letters; inside it they are ink on yellow.
+    bar = '<rect x="7" y="26" width="50" height="19" rx="2"/>'
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AI Caption Pro">
+  <defs><clipPath id="bar">{bar}</clipPath></defs>
+  <rect width="64" height="64" rx="13" fill="#131312"/>
+  {bar.replace("/>", ' fill="#ffe500"/>')}
+  <path d="{outline}" fill="#f1ede4"/>
+  <path d="{outline}" fill="#131312" clip-path="url(#bar)"/>
+</svg>
+"""
+    (PUBLIC / "favicon.svg").write_text(svg, encoding="utf-8")
+    log("wrote favicon.svg")
+
+
+# --------------------------------------------------------------------------- speech models
+
+
+def render_models() -> None:
+    """The engine's catalogue of speech models, for the size chart on the page."""
+    GENERATED.mkdir(parents=True, exist_ok=True)
+    data = engine("models")
+    models = [
+        {
+            "id": model["id"],
+            "downloadMb": model["downloadMb"],
+            "englishOnly": model["englishOnly"],
+            "recommended": model["recommended"],
+        }
+        for model in data["models"]
+    ]
+    (GENERATED / "models.json").write_text(json.dumps({"models": models}, indent=2) + "\n", encoding="utf-8")
+    log(f"wrote {len(models)} models to src/generated/models.json")
 
 
 # --------------------------------------------------------------------------- fonts
@@ -465,6 +560,8 @@ def subset_fonts() -> None:
     from fontTools.ttLib import TTFont
 
     FONTS.mkdir(parents=True, exist_ok=True)
+    for old in FONTS.glob("*.woff2"):
+        old.unlink()
     for target, (source, _) in WEB_FONTS.items():
         font = TTFont(SHARED / "fonts" / source)
         options = subset.Options()
@@ -507,10 +604,10 @@ def main() -> None:
     parser.add_argument(
         "steps",
         nargs="*",
-        default=["backdrops", "fonts", "previews", "hero", "og"],
+        default=["backdrops", "fonts", "mark", "models", "previews", "hero", "og"],
         metavar="STEP",
-        help="what to render: backdrops, fonts, previews, hero, og, screens"
-        " (default: backdrops fonts previews hero og)",
+        help="what to render: backdrops, fonts, mark, models, previews, hero, og, screens"
+        " (default: backdrops fonts mark models previews hero og)",
     )
     parser.add_argument(
         "--screenshots",
@@ -521,7 +618,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    known = {"backdrops", "fonts", "previews", "hero", "og", "screens"}
+    known = {"backdrops", "fonts", "mark", "models", "previews", "hero", "og", "screens"}
     unknown = [step for step in args.steps if step not in known]
     if unknown:
         parser.error(f"unknown step(s): {', '.join(unknown)} (choose from {', '.join(sorted(known))})")
@@ -532,6 +629,10 @@ def main() -> None:
             fit_backdrops()
         elif step == "fonts":
             subset_fonts()
+        elif step == "mark":
+            render_mark()
+        elif step == "models":
+            render_models()
         elif step == "previews":
             render_previews()
         elif step == "hero":
