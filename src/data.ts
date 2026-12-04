@@ -1,4 +1,4 @@
-import stylesJson from '../../shared/caption-styles.json'
+import stylesJson from '../shared/caption-styles.json'
 import modelsJson from './generated/models.json'
 import previewsJson from './generated/previews.json'
 

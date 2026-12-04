@@ -1508,6 +1508,13 @@ h2.display {
   text-transform: uppercase;
 }
 
+.build-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
 .build-files {
   display: flex;
   flex-direction: column;
@@ -1877,6 +1884,10 @@ h2.display {
 
   .build .btn {
     justify-self: start;
+  }
+
+  .build-actions {
+    justify-content: flex-start;
   }
 
   .faq summary {

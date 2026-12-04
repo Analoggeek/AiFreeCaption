@@ -3,15 +3,15 @@
 Free, offline AI captions for video. Everything runs on your own machine: no
 account, no upload, no watermark.
 
-This repository holds the three parts of the product:
+The repository root is the product website (Vite + TypeScript); the rest of
+the product lives in folders:
 
-| Folder    | What it is                                                        |
-| --------- | ----------------------------------------------------------------- |
-| `engine/` | Python engine: transcription, grouping, layout, burn-in, export.   |
-| `shared/` | Font pack, caption presets, emoji and keyword data used by all.    |
-| `tools/`  | Maintenance scripts (font pack, test vectors, preset contact sheet).|
-| `desktop/`| Electron app that drives the engine (in progress).                 |
-| `website/`| Product website (Vite + TypeScript).                                |
+| Folder     | What it is                                                        |
+| ---------- | ----------------------------------------------------------------- |
+| `engine/`  | Python engine: transcription, grouping, layout, burn-in, export.   |
+| `shared/`  | Font pack, caption presets, emoji and keyword data used by all.    |
+| `tools/`   | Maintenance scripts (font pack, test vectors, preset contact sheet).|
+| `desktop/` | Electron app that drives the engine (in progress).                 |
 
 ## Engine
 
@@ -28,11 +28,48 @@ protocol used by the app and the library API.
 ## Website
 
 ```bash
-cd website && npm install && npm run dev      # http://localhost:5174
+npm install
+npm run dev        # http://localhost:5174
+npm run build      # type-checks, then writes dist/
+npm run preview    # serves dist/ on http://localhost:4174
 ```
 
-See [website/README.md](website/README.md) for the build and for how the
-pictures and the hero clip are rendered by the engine.
+Node 22.12 or newer. The build uses relative asset paths, so `dist/` can be
+hosted from any folder or sub-path (for example GitHub Pages at
+`/AiFreeCaption/`).
+
+| Path                          | What it is                                                              |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `index.html`                  | All copy and markup                                                     |
+| `src/styles.css`              | The whole design                                                        |
+| `src/gallery.ts`              | Style gallery: backdrop switch, auto-emoji switch, frame-by-frame stage |
+| `src/data.ts`                 | Presets, read from `shared/caption-styles.json`                         |
+| `src/release.ts`              | The published installers the main download button points to             |
+| `src/generated/previews.json` | Which preview frames belong to which preset (written by the script)     |
+| `public/previews/`            | Transparent frames from the engine, one per word of each preset's text  |
+| `public/media/`               | Hero clip, its poster and the app screenshots                           |
+| `public/backdrops/`           | AI-generated backdrops, 1280x720                                        |
+| `public/fonts/`               | Latin subsets of the shared font pack                                   |
+| `scripts/render_media.py`     | Renders all of the above with the engine                                |
+
+### Media
+
+`scripts/render_media.py` runs `aicaption_engine.cli`, the same code the app
+uses. Run it from the repository root with the virtualenv active:
+
+```bash
+python scripts/render_media.py              # backdrops, fonts, previews, hero clip, og card
+python scripts/render_media.py previews     # only the gallery frames
+python scripts/render_media.py screens --screenshots a.png b.png
+```
+
+The gallery plays a preset by flipping through one frame per word, which is
+how the engine animates it; `Auto emoji` swaps in the frames rendered with
+`--emoji`. The app screenshots were captured from the running desktop app
+(`npm run dev:browser`) at 1440x900.
+
+`og:image` in `index.html` is a relative path; set it to the full URL once
+the domain is known.
 
 ## Tests
 

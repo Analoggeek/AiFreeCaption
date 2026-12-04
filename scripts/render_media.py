@@ -4,27 +4,27 @@
 Run with the repository's virtualenv active (it needs Pillow, fontTools and
 imageio-ffmpeg, which the engine already depends on):
 
-    python website/scripts/render_media.py              # everything
-    python website/scripts/render_media.py previews     # only the style gallery
-    python website/scripts/render_media.py hero og
-    python website/scripts/render_media.py backdrops
-    python website/scripts/render_media.py screens --screenshots shot-a.png shot-b.png
-    python website/scripts/render_media.py models mark
+    python scripts/render_media.py              # everything
+    python scripts/render_media.py previews     # only the style gallery
+    python scripts/render_media.py hero og
+    python scripts/render_media.py backdrops
+    python scripts/render_media.py screens --screenshots shot-a.png shot-b.png
+    python scripts/render_media.py models mark
 
 What it writes (all of it is committed):
 
-* ``website/public/previews/<preset>-<n>.webp`` - transparent frames of every
+* ``public/previews/<preset>-<n>.webp`` - transparent frames of every
   preset in ``shared/caption-styles.json``, one per word of the preset's own
   ``previewText``, plus ``-emoji`` variants where auto-emoji changes the frame;
-* ``website/src/generated/previews.json`` - the list of those frames;
-* ``website/public/media/hero.mp4`` and ``hero-poster.webp`` - a slow push-in
+* ``src/generated/previews.json`` - the list of those frames;
+* ``public/media/hero.mp4`` and ``hero-poster.webp`` - a slow push-in
   on a backdrop with captions burned in by the engine;
-* ``website/public/og.jpg`` - the Open Graph card;
-* ``website/public/fonts/*.woff2`` - Latin subsets of the shared font pack;
-* ``website/public/favicon.svg`` - the mark (CC in Anton, half highlighted);
-* ``website/src/generated/models.json`` - the engine's speech model catalogue;
-* ``website/public/backdrops/*.jpg`` - the backdrops, cropped to 16:9;
-* ``website/public/media/app-*.webp`` - app screenshots (converted from PNGs
+* ``public/og.jpg`` - the Open Graph card;
+* ``public/fonts/*.woff2`` - Latin subsets of the shared font pack;
+* ``public/favicon.svg`` - the mark (CC in Anton, half highlighted);
+* ``src/generated/models.json`` - the engine's speech model catalogue;
+* ``public/backdrops/*.jpg`` - the backdrops, cropped to 16:9;
+* ``public/media/app-*.webp`` - app screenshots (converted from PNGs
   captured from the running desktop app).
 
 Nothing here is drawn by hand: every caption comes out of
@@ -42,14 +42,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / "shared"
-WEBSITE = ROOT / "website"
-PUBLIC = WEBSITE / "public"
+PUBLIC = ROOT / "public"
 PREVIEWS = PUBLIC / "previews"
 MEDIA = PUBLIC / "media"
 FONTS = PUBLIC / "fonts"
-GENERATED = WEBSITE / "src" / "generated"
+GENERATED = ROOT / "src" / "generated"
 BACKDROPS = PUBLIC / "backdrops"
 
 WIDTH, HEIGHT = 1280, 720

@@ -307,9 +307,12 @@ function detectOs(): string {
 // The main button goes straight to the installer for the visitor's system.
 const osButton = document.querySelector<HTMLAnchorElement>('[data-os-download]')
 if (osButton) {
-  const download = downloadFor(detectOs())
+  const os = detectOs()
+  const download = downloadFor(os)
   if (download) {
-    osButton.href = download.href
+    // A Mac can be Apple Silicon or Intel and the browser cannot tell which,
+    // so the button leads to the list of installers instead of to one file.
+    osButton.href = os === 'macos' ? '#download' : download.href
     osButton.textContent = `Download for ${download.label}`
   }
 }
