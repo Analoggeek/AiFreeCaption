@@ -91,18 +91,24 @@ jobs:
           DEBUG: electron-builder
         run: |
           set +e
-          npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
-          build_status=${PIPESTATUS[0]}
+          # Nothing sits between the packager and its log: a pipe that breaks
+          # would end it with an uncaught write error and no message at all.
+          npm run build > "$RUNNER_TEMP/build.log" 2>&1
+          build_status=$?
           status=$build_status
           if [ "$build_status" -eq 0 ]; then
-            # The packager runs without npm around it, so that its exit status
-            # says how it ended: 128+N means it was killed by signal N.
-            node node_modules/electron-builder/cli.js 2>&1 | tee "$RUNNER_TEMP/dist.log"
-            status=${PIPESTATUS[0]}
+            # It also runs without npm around it, so that the exit status says
+            # how it ended: 128+N means it was killed by signal N.
+            node node_modules/electron-builder/cli.js > "$RUNNER_TEMP/dist.log" 2>&1
+            status=$?
           fi
-          if [ "$status" -eq 0 ]; then exit 0; fi
+          if [ "$status" -eq 0 ]; then
+            cat "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/dist.log"
+            exit 0
+          fi
           # What went wrong is repeated as annotations, because the run's own
-          # log cannot be downloaded through the API.
+          # log cannot be downloaded through the API. Line breaks are sent as
+          # %0A so that ten annotations can carry the whole block.
           cache="$HOME/.cache/electron-builder"
           archive=$(find "$cache/downloads" -name '*.7z' 2>/dev/null | head -1)
           seven=$(find "$cache" -type f -name 7za 2>/dev/null | head -1)
@@ -112,11 +118,11 @@ jobs:
             free -m | head -2
             df -h / | tail -1
             echo "--- kernel"
-            sudo dmesg 2>&1 | tail -12
+            sudo dmesg 2>&1 | tail -8
             echo "--- release directory"
             ls -la release 2>&1 | head -20
             echo "--- cache"
-            find "$cache" -maxdepth 3 -printf '%y %10s %p\n' 2>/dev/null | head -40
+            find "$cache" -maxdepth 3 -printf '%y %10s %p\n' 2>/dev/null | head -30
             echo "--- tools: archive=$archive seven=$seven"
             if [ -n "$archive" ] && [ -n "$seven" ]; then
               "$seven" l "$archive" > /tmp/7za-list.txt 2>&1
@@ -130,7 +136,7 @@ jobs:
             fi
             echo "--- last 240 bytes of dist.log"
             tail -c 240 "$RUNNER_TEMP/dist.log" | od -c
-          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 3000 | head -10 \
+          } | LC_ALL=C sed -e 's/[^[:print:]]/?/g' -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' | fold -w 3000 | head -10 \
             | while IFS= read -r line; do
                 printf '::error title=electron-builder::%s\n' "$line"
               done
@@ -143,7 +149,7 @@ jobs:
         shell: bash
         run: |
           tr '\r' '\n' < "$RUNNER_TEMP/dist.log" | sed 's/[[:space:]]*$//' | grep -v '^$' | tail -c 28000 \
-            | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 3000 | head -10 \
+            | LC_ALL=C sed -e 's/[^[:print:]]/?/g' -e 's/%/%25/g' -e 's/$/%0A/' | tr -d '\n' | fold -w 3000 | head -10 \
             | while IFS= read -r line; do
                 printf '::error title=dist.log::%s\n' "$line"
               done
