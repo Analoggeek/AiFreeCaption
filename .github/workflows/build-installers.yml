@@ -4,7 +4,7 @@ name: Build installers
 # publishes them as a GitHub release.
 #
 #   - Actions tab > Build installers > Run workflow: build only, or type a tag
-#     such as v1.0.0 to publish a release.
+#     such as v1.0.0 to publish a release. "only" limits a run to one platform.
 #   - Push a v* tag to build and publish.
 #
 # The engine is frozen with PyInstaller on each platform, because a frozen
@@ -17,6 +17,15 @@ on:
         description: 'Tag to publish, for example v1.0.0 (leave empty to build only)'
         required: false
         type: string
+      only:
+        description: 'Build one platform only (windows, macos or linux)'
+        required: false
+        type: choice
+        options:
+          - ''
+          - windows
+          - macos
+          - linux
   push:
     tags:
       - 'v*'
@@ -30,14 +39,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: Windows
-            os: windows-latest
-          - name: macOS
-            os: macos-latest
-          - name: Linux
-            os: ubuntu-latest
+      matrix: ${{ fromJSON(inputs.only == 'windows' && '[{"name":"Windows","os":"windows-latest"}]' || inputs.only == 'macos' && '[{"name":"macOS","os":"macos-latest"}]' || inputs.only == 'linux' && '[{"name":"Linux","os":"ubuntu-latest"}]' || '[{"name":"Windows","os":"windows-latest"},{"name":"macOS","os":"macos-latest"},{"name":"Linux","os":"ubuntu-latest"}]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -86,17 +88,25 @@ jobs:
         env:
           # There is no signing certificate: build unsigned installers.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          DEBUG: electron-builder
         run: |
           set -o pipefail
-          if ! npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log"; then
-            # The whole log stays in the run; its tail is repeated as an
-            # annotation, so the reason is visible without downloading it.
-            tail -c 3000 "$RUNNER_TEMP/dist.log" | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' \
-              | fold -w 500 | head -6 | while IFS= read -r line; do
+          npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -eq 0 ]; then exit 0; fi
+          # The whole log stays in the run; its tail is repeated as
+          # annotations, so the reason is visible without downloading it.
+          {
+            echo "npm run dist exited with $status"
+            free -m | head -2
+            df -h / | tail -1
+            echo
+            tail -c 3500 "$RUNNER_TEMP/dist.log"
+          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 480 | head -12 \
+            | while IFS= read -r line; do
                 printf '::error title=electron-builder::%s\n' "$line"
               done
-            exit 1
-          fi
+          exit 1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -111,7 +121,7 @@ jobs:
   release:
     name: Publish the release
     needs: build
-    if: inputs.release != '' || startsWith(github.ref, 'refs/tags/v')
+    if: inputs.only == '' && (inputs.release != '' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
