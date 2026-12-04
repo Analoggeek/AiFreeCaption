@@ -2,6 +2,11 @@ import { X } from 'lucide-react'
 
 import { useApp } from '../store'
 
+/** "ffmpeg version n9.0.2-17-g2a571b60" -> "9.0.2". */
+function shortVersion(text: string): string {
+  return /\bn?(\d+\.\d+(?:\.\d+)?)/.exec(text)?.[1] ?? text
+}
+
 export function StatusBar() {
   const engine = useApp((state) => state.engineInfo)
   const appInfo = useApp((state) => state.appInfo)
@@ -11,10 +16,7 @@ export function StatusBar() {
   return (
     <footer className="flex h-8 shrink-0 items-center gap-3 border-t border-white/5 px-4 text-[11px] text-slate-500">
       <span>Engine {engine?.version ?? '—'}</span>
-      <span>
-        FFmpeg{' '}
-        {engine?.ffmpeg.version ? engine.ffmpeg.version.split(' ').slice(0, 3).join(' ') : (engine?.ffmpeg.error ?? '—')}
-      </span>
+      <span>FFmpeg {engine?.ffmpeg.version ? shortVersion(engine.ffmpeg.version) : (engine?.ffmpeg.error ?? '—')}</span>
       {engine?.fonts ? <span>{engine.fonts} fonts</span> : null}
       <span className="ml-auto truncate">{appInfo?.engine}</span>
 

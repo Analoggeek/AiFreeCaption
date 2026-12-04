@@ -180,7 +180,9 @@ export function engineBridge(): Plugin {
             return
           }
           const stream = Readable.fromWeb(response.body as import('node:stream/web').ReadableStream)
-          req.on('close', () => stream.destroy())
+          // Stop reading the file when the client goes away (the request stream
+          // closes as soon as it has been read, long before the response ends).
+          res.on('close', () => stream.destroy())
           stream.on('error', () => res.destroy())
           stream.pipe(res)
           return

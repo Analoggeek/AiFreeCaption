@@ -32,6 +32,8 @@
 /* The video and the caption overlay share one box that keeps the frame's aspect ratio. */
 .stage {
   container-type: size;
+  display: grid;
+  place-items: center;
 }
 .stage-frame {
   width: min(100cqw, calc(100cqh * var(--aspect, 1.7778)));

@@ -97,6 +97,13 @@ let stillSeq = 0
 let stillRunning = false
 let stillQueued: number | null = null
 
+/** URL of a local file, with a version so a new render is never cached. */
+function mediaUrl(file: string, version: number | string): string {
+  const url = new URL(bridge.mediaUrl(file), window.location.href)
+  url.searchParams.set('v', String(version))
+  return url.toString()
+}
+
 export const useApp = create<State>()((set, get) => {
   const styleArgs = (): string[] => {
     const { settings, overrides } = get()
@@ -383,7 +390,7 @@ export const useApp = create<State>()((set, get) => {
             '--out',
             output,
           ])
-          set({ still: { url: `${bridge.mediaUrl(output)}?v=${seq}`, time: at, seq } })
+          set({ still: { url: mediaUrl(output, seq), time: at, seq } })
           target = stillQueued
         }
       } catch (error) {
@@ -425,7 +432,7 @@ export const useApp = create<State>()((set, get) => {
           ),
         )) as RenderResult
         set({
-          preview: { url: `${bridge.mediaUrl(result.output)}?v=${Date.now()}`, path: result.output },
+          preview: { url: mediaUrl(result.output, Date.now()), path: result.output },
           previewActive: true,
           playing: false,
         })
