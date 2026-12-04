@@ -90,56 +90,63 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           DEBUG: electron-builder
         run: |
-          set -o pipefail
-          status=0
-          npm run dist 2>&1 | tee "$RUNNER_TEMP/dist.log" || status=$?
+          set +e
+          npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          build_status=${PIPESTATUS[0]}
+          status=$build_status
+          if [ "$build_status" -eq 0 ]; then
+            # The packager runs without npm around it, so that its exit status
+            # says how it ended: 128+N means it was killed by signal N.
+            node node_modules/electron-builder/cli.js 2>&1 | tee "$RUNNER_TEMP/dist.log"
+            status=${PIPESTATUS[0]}
+          fi
           if [ "$status" -eq 0 ]; then exit 0; fi
-          # The whole log stays in the run; its tail is repeated as
-          # annotations, so the reason is visible without downloading it.
+          # What went wrong is repeated as annotations, because the run's own
+          # log cannot be downloaded through the API.
+          cache="$HOME/.cache/electron-builder"
+          archive=$(find "$cache/downloads" -name '*.7z' 2>/dev/null | head -1)
+          seven=$(find "$cache" -type f -name 7za 2>/dev/null | head -1)
           {
-            echo "npm run dist exited with $status"
+            echo "packaging exited with $status (128+N means signal N); build exited with $build_status"
+            echo "node $(node --version), npm $(npm --version)"
             free -m | head -2
             df -h / | tail -1
-            echo
-            tail -c 8000 "$RUNNER_TEMP/dist.log"
-          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 480 | head -16 \
+            echo "--- kernel"
+            sudo dmesg 2>&1 | tail -12
+            echo "--- release directory"
+            ls -la release 2>&1 | head -20
+            echo "--- cache"
+            find "$cache" -maxdepth 3 -printf '%y %10s %p\n' 2>/dev/null | head -40
+            echo "--- tools: archive=$archive seven=$seven"
+            if [ -n "$archive" ] && [ -n "$seven" ]; then
+              "$seven" l "$archive" > /tmp/7za-list.txt 2>&1
+              echo "7za list exit: $?"
+              tail -6 /tmp/7za-list.txt
+              rm -rf /tmp/diag-extract
+              "$seven" x -bd "$archive" -o/tmp/diag-extract -y > /tmp/7za-extract.txt 2>&1
+              echo "7za extract exit: $?"
+              echo "7za extract output: $(wc -c < /tmp/7za-extract.txt) bytes, $(tr -cd '\r' < /tmp/7za-extract.txt | wc -c) carriage returns"
+              tail -6 /tmp/7za-extract.txt
+            fi
+            echo "--- last 240 bytes of dist.log"
+            tail -c 240 "$RUNNER_TEMP/dist.log" | od -c
+          } | tr -d '\r' | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 3000 | head -10 \
             | while IFS= read -r line; do
                 printf '::error title=electron-builder::%s\n' "$line"
               done
           exit 1
 
-      # The log above is only a tail: when it is not enough, the whole file
-      # and a second look at the tools that were being unpacked are kept.
-      - name: Diagnose a failed package build
+      # Carriage returns are progress redraws: turned into line breaks, the
+      # text between them is no longer hidden.
+      - name: Report the packaging log
         if: failure()
-        working-directory: desktop
         shell: bash
         run: |
-          set +e
-          cache="$HOME/.cache/electron-builder"
-          echo "::group::cache"
-          find "$cache" -maxdepth 4 -printf '%y %10s %p\n' 2>/dev/null | head -80
-          echo "::endgroup::"
-          archive=$(find "$cache/downloads" -name '*.7z' 2>/dev/null | head -1)
-          seven=$(find "$cache" -type f -name 7za 2>/dev/null | head -1)
-          echo "archive=$archive"
-          echo "seven=$seven"
-          if [ -n "$archive" ] && [ -n "$seven" ]; then
-            file "$archive" "$seven"
-            sha512sum "$archive"
-            "$seven" l "$archive" | tail -25
-            echo "list exit: $?"
-            rm -rf /tmp/diag-extract
-            "$seven" x -bd "$archive" -o/tmp/diag-extract -y
-            echo "extract exit: $?"
-            find /tmp/diag-extract -maxdepth 3 -printf '%y %10s %p\n' | head -40
-          fi
-          echo "::group::kernel"
-          sudo dmesg | tail -20
-          echo "::endgroup::"
-          echo "::group::limits"
-          ulimit -a
-          echo "::endgroup::"
+          tr '\r' '\n' < "$RUNNER_TEMP/dist.log" | sed 's/[[:space:]]*$//' | grep -v '^$' | tail -c 28000 \
+            | LC_ALL=C sed 's/[^[:print:]]/?/g' | fold -w 3000 | head -10 \
+            | while IFS= read -r line; do
+                printf '::error title=dist.log::%s\n' "$line"
+              done
 
       - name: Upload the packaging log
         if: failure()
