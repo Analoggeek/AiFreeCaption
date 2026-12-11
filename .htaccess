@@ -1,0 +1,29 @@
+# AI Caption Pro: settings for Apache web hosts (GoDaddy cPanel and the like).
+# GitHub Pages ignores this file.
+
+# The site is one page. Serve it even when the host has its own index.php.
+DirectoryIndex index.html
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_headers.c>
+  # The bundles carry a fingerprint in their name and never change under it.
+  <FilesMatch "^index-[A-Za-z0-9_-]+\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # The page is revalidated, so a new release shows up at once.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Pictures, fonts and the hero clip: an hour, then revalidated.
+  <FilesMatch "\.(woff2|webp|jpg|jpeg|png|svg|mp4)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>

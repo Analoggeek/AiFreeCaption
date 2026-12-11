@@ -1,0 +1,123 @@
+name: Website
+
+# Builds the website from source and
+#
+#   - uploads it to a GoDaddy Web Hosting (cPanel) account over FTPS, once
+#     the FTP details are stored as repository secrets;
+#   - attaches it as ai-caption-pro-website.zip to the newest release, so it
+#     can also be uploaded by hand (cPanel File Manager).
+#
+# The "Deploy the website" section of README.md has the one-time setup.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+
+# One upload at a time: two runs writing the same files would fight.
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Upload to GoDaddy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Until the secrets exist the job does nothing, so pushes to main stay
+      # green. The summary says what is missing.
+      - name: Check the FTP details
+        id: ftp
+        env:
+          HOST: ${{ secrets.GODADDY_FTP_HOST }}
+          USER: ${{ secrets.GODADDY_FTP_USER }}
+          PASSWORD: ${{ secrets.GODADDY_FTP_PASSWORD }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$USER" ] && [ -n "$PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          {
+            echo "### The website was not uploaded"
+            echo
+            echo "The GoDaddy FTP details are not set. Add \`GODADDY_FTP_HOST\`, \`GODADDY_FTP_USER\` and"
+            echo "\`GODADDY_FTP_PASSWORD\` under Settings > Secrets and variables > Actions, then run this"
+            echo "workflow again. README.md has the steps."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v7
+        if: steps.ftp.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.ftp.outputs.ready == 'true'
+        with:
+          node-version: '22'
+
+      - name: Build the website
+        if: steps.ftp.outputs.ready == 'true'
+        run: npm ci && npm run build
+
+      - name: Upload
+        if: steps.ftp.outputs.ready == 'true'
+        # Pinned to v4.4.0.
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ secrets.GODADDY_FTP_HOST }}
+          username: ${{ secrets.GODADDY_FTP_USER }}
+          password: ${{ secrets.GODADDY_FTP_PASSWORD }}
+          protocol: ${{ vars.GODADDY_FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.GODADDY_FTP_PORT || '21' }}
+          # Shared hosts often present a certificate for their own hostname,
+          # not for the host that is entered. The connection is encrypted
+          # either way; set GODADDY_FTP_SECURITY=strict when the certificate
+          # matches the host.
+          security: ${{ vars.GODADDY_FTP_SECURITY || 'loose' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.GODADDY_FTP_DIR || '/public_html/' }}
+          timeout: 120000
+          log-level: standard
+
+  package:
+    name: Attach the website zip to the newest release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Build the website
+        run: npm ci && npm run build
+
+      - name: Zip the website
+        run: (cd dist && zip -qr ../ai-caption-pro-website.zip .)
+
+      - name: Attach it to the newest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "There is no release yet, so the zip was not attached." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh release upload "$tag" ai-caption-pro-website.zip --clobber
+          echo "Attached ai-caption-pro-website.zip to $tag." | tee -a "$GITHUB_STEP_SUMMARY"
