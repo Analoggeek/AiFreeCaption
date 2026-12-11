@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 
 // The top-level names the site owns at the root.
-const SITE = ['index.html', 'assets', 'backdrops', 'fonts', 'media', 'previews', 'og.jpg', 'favicon.svg']
+const SITE = ['index.html', 'assets', 'backdrops', 'fonts', 'media', 'previews', 'og.jpg', 'favicon.svg', '.htaccess']
 
 if (!existsSync(join(dist, 'index.html'))) {
   console.error('dist/index.html is missing: run "npm run build" again')

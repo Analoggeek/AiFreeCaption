@@ -30,8 +30,9 @@ protocol used by the app and the library API.
 
 The source is in `src/` and `public/`. `npm run build` writes the site to
 `dist/` and then copies it to the repository root (`index.html`, `assets/`,
-`fonts/`, `media/`, `previews/`, `backdrops/`, `og.jpg`, `favicon.svg`),
-because GitHub Pages serves the root of the `main` branch as it is. Those
+`fonts/`, `media/`, `previews/`, `backdrops/`, `og.jpg`, `favicon.svg`,
+`.htaccess`), because GitHub Pages serves the root of the `main` branch as it
+is. Those
 root files are generated: edit `src/` or `public/`, run `npm run build` and
 commit the result.
 
@@ -78,6 +79,37 @@ how the engine animates it; `Auto emoji` swaps in the frames rendered with
 
 `og:image` in `index.html` is a relative path; set it to the full URL once
 the domain is known.
+
+### Deploy the website
+
+The site is static, so any web host can serve it.
+
+**Automatic (GoDaddy Web Hosting, or any FTP host).** Every push to `main`
+that changes the site uploads `dist/` to the host over FTPS:
+
+1. In GoDaddy: **My Products > Web Hosting > Manage**. The dashboard shows
+   the cPanel login name and the IP address, which is also the FTP host; the
+   password is the cPanel password. The port is 21.
+2. In GitHub: **Settings > Secrets and variables > Actions > New repository
+   secret**, add `GODADDY_FTP_HOST`, `GODADDY_FTP_USER` and
+   `GODADDY_FTP_PASSWORD`.
+3. Push to `main`, or run the **Website** workflow from the Actions tab.
+
+Only the files the workflow uploads are touched; anything else in
+`public_html` stays. Files it uploaded earlier that no longer exist are
+removed. Optional repository variables (same page, **Variables** tab):
+`GODADDY_FTP_DIR` (default `/public_html/`), `GODADDY_FTP_PORT` (`21`),
+`GODADDY_FTP_PROTOCOL` (`ftps`; `ftp` is unencrypted) and
+`GODADDY_FTP_SECURITY` (`loose`, because shared hosts often present a
+certificate for their own hostname; `strict` requires one that matches the
+host).
+
+**By hand.** Download `ai-caption-pro-website.zip` from the newest release,
+upload it in cPanel's **File Manager** to `public_html` and extract it there.
+The zip is refreshed on every push that changes the site.
+
+`public/.htaccess` sets the cache headers and makes `index.html` the start
+page. GitHub Pages ignores it.
 
 ## Tests
 
